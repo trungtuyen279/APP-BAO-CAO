@@ -1055,7 +1055,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.19';
+const APP_VERSION = '3.19.21';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -5662,7 +5662,7 @@ async function renderKpiThi(){
   if (S.kpi.thiTH) return thiVeTH();
   const t = S.kpi.thi, c = t.cfg, b = t.bai;
   let out = `<div class="thi-dau-the"><div class="thi-tieu">📝 BÀI THI SỔ TAY · ${thangNhan(thang)}</div>
-    <div class="thi-mo">${c.soCau} câu trắc nghiệm (${c.soQLCL} Quản lý chất lượng + ${c.soATLD} An toàn lao động) · đạt ≥ ${c.dat}% · làm dần trong tháng, <b>tự lưu từng câu</b> · đề mỗi người khác nhau</div>
+    <div class="thi-mo">${c.soCau} câu trắc nghiệm (${c.soQLCL} Quản lý chất lượng + ${c.soATLD} An toàn lao động) · đạt ≥ ${c.dat}% · làm dần trong tháng, <b>tự lưu từng câu</b> · đề mỗi người khác nhau${c.khoaAI ? ' · <b>Trợ lý AI tạm khoá khi đang làm bài</b> (mở lại sau khi nộp)' : ''}</div>
     <div class="thi-mo" style="color:#7A5200">Đang chạy thử — kết quả chưa tính vào điểm KPI.</div></div>`;
   if (!c.bat) out += empty('Bài thi sổ tay chưa mở. Quản trị bật tại KPI_CAU_HINH → THI_BAT = TRUE.');
   else if (!t.apDung) out += empty('Tài khoản chưa gán vị trí KPI nên không áp dụng bài thi.');
@@ -5723,19 +5723,24 @@ function thiVeKQ(b, c){
       ${q.giaiThich ? `<div class="thi-gt">💡 ${escK(q.giaiThich)}</div>` : ''}<div class="thi-ng">Sổ tay ${q.nguon === 'QLCL' ? 'QLCL' : 'ATVSLĐ'} · ${escK(q.chuong)}${q.muc ? ' · ' + escK(q.muc) : ''}${q.trang ? ' · tr.' + escK(q.trang) : ''}</div></div>`; }).join('');
   return out + '</details>';
 }
-async function thiMoTH(){
-  $('kpiBody').innerHTML = '<div class="empty">Đang tổng hợp…</div>';
-  try { S.kpi.thiTH = await api('thiTongHop', {thang:thiThangNay()}, 60); } catch(e){ toast(e.message, 4000); S.kpi.thiTH = null; }
+/* 3.19.21: chọn tháng xem kết quả thi (‹ ›), không vượt quá tháng hiện tại */
+async function thiMoTH(thang){
+  thang = thang || thiThangNay();
+  $('kpiBody').innerHTML = '<div class="empty">Đang tổng hợp ' + thangNhan(thang) + '…</div>';
+  try { S.kpi.thiTH = await api('thiTongHop', {thang}, 60); } catch(e){ toast(e.message, 4000); if (!S.kpi.thiTH) S.kpi.thiTH = null; }
   renderKPI();
 }
+function thiDoiThangTH(n){ const [y, m] = S.kpi.thiTH.thang.split('-').map(Number); const t = thangLocal(new Date(y, m - 1 + n, 1));
+  if (t > thiThangNay()) return; thiMoTH(t); }
 function thiVeTH(){
   const t = S.kpi.thiTH, g = t.tong;
   const TT = {CHUA_LAM:['Chưa làm', '#888'], DANG_LAM:['Đang làm', '#B8860B'], DA_NOP:['Đã nộp', '#1E7B34']};
-  let out = `<button class="back" onclick="S.kpi.thiTH=null;renderKPI()">‹ Bài thi của tôi</button><div class="eyebrow" style="margin:6px 0"><span>Kết quả thi sổ tay ${thangNhan(t.thang)}</span></div>
+  let out = `<button class="back" onclick="S.kpi.thiTH=null;renderKPI()">‹ Bài thi của tôi</button><div class="kpi-thang"><button onclick="thiDoiThangTH(-1)">‹</button><b>${thangNhan(t.thang)}</b><button onclick="thiDoiThangTH(1)"${t.thang >= thiThangNay() ? ' disabled style="opacity:.35"' : ''}>›</button></div>
+    <div class="eyebrow" style="margin:6px 0"><span>Kết quả thi sổ tay ${thangNhan(t.thang)}</span></div>
     <div class="kpi-stats">${[['Áp dụng', g.nguoi], ['Đã nộp', g.nop], ['Đạt ≥ ' + t.dat + '%', g.dat], ['Chưa nộp', g.nguoi - g.nop], ['TB đã nộp', g.tb == null ? '—' : kpiSo1(g.tb) + '%'], ['Đang làm', t.ds.filter(x => x.trangThai === 'DANG_LAM').length]]
       .map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
     <table class="kpi-tb"><tr><th>Họ tên</th><th>DA</th><th>Trạng thái</th><th>Kết quả</th></tr>` +
-    t.ds.map(x => `<tr><td>${escK(x.hoTen)}<small style="display:block;color:#5A6875">${escK(x.viTri)}</small></td><td>${escK(x.maDA)}</td>
+    t.ds.slice().sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || (b.trangThai === 'DANG_LAM') - (a.trangThai === 'DANG_LAM')).map(x => `<tr><td>${escK(x.hoTen)}<small style="display:block;color:#5A6875">${escK(x.viTri)}</small></td><td>${escK(x.maDA)}</td>
       <td><span class="kpi-tag" style="background:${TT[x.trangThai][1]}">${TT[x.trangThai][0]}</span>${x.trangThai === 'DANG_LAM' ? '<small style="display:block">' + x.daLam + '/' + x.soCau + ' câu</small>' : ''}</td>
       <td style="font-weight:bold;color:${x.pct == null ? '#888' : x.dat ? '#1E7B34' : '#C00000'}">${x.pct == null ? '—' : kpiSo1(x.pct) + '%'}</td></tr>`).join('') + '</table>';
   $('kpiBody').innerHTML = out;
