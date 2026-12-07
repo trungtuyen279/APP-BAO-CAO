@@ -1055,7 +1055,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.21';
+const APP_VERSION = '3.19.22';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -2997,15 +2997,25 @@ async function luuSuaViec(k){
   if (!navigator.onLine){ toast('Cần có mạng để lưu thay đổi'); return; }
   const bd = $('sv-bd').value, kt = $('sv-kt').value, pt = $('sv-pt').value.trim(), tt = $('sv-tt').value, qt = $('sv-qt').checked;
   if (bd && kt && kt < bd){ toast('Ngày kết thúc phải sau ngày bắt đầu'); return; }
-  if (tt === 'HOAN_THANH' && t.tinhTrang !== 'HOAN_THANH' && !confirm('Đánh dấu HOÀN THÀNH: app sẽ tính việc này 100%. Tiếp tục?')) return;
+  if (tt === 'HOAN_THANH' && t.tinhTrang !== 'HOAN_THANH' && !confirm(/đổ bê tông|^bê tông/i.test(t.tenViec || '') ? 'Đánh dấu ĐỔ BÊ TÔNG HOÀN THÀNH: các việc trước đó của tầng này (trắc đạc, cốp pha, cốt thép…) cũng tự chuyển Hoàn thành. Tiếp tục?' : 'Đánh dấu HOÀN THÀNH: app sẽ tính việc này 100%. Tiếp tục?')) return;
   const nut = document.querySelector('#sv-modal .primary'); if (nut){ nut.disabled = true; nut.textContent = 'Đang lưu…'; }
   try {
     const r = await api('suaDanhMuc', {maDA:t.maDA, phanKhu:t.phanKhu, zone:t.zone, maViec:t.maViec, ngayBD:bd, ngayKT:kt, nguoiPT:pt, tinhTrang:tt, quanTrong:qt}, 45);
     t.ngayBD = r.ngayBD; t.ngayKT = r.ngayKT; t.nguoiPT = r.nguoiPT; t.tinhTrang = r.tinhTrang; t.quanTrong = r.quanTrong;
     try { const c = await Store.get('cache'); if (c && c.danhmuc){ const i = c.danhmuc.findIndex(x => kViec(x.maDA, x.phanKhu, x.zone, x.maViec) === k); if (i > -1) c.danhmuc[i] = Object.assign({}, c.danhmuc[i], {ngayBD:r.ngayBD, ngayKT:r.ngayKT, nguoiPT:r.nguoiPT, tinhTrang:r.tinhTrang, quanTrong:r.quanTrong}); await Store.set('cache', c); } } catch(e){}
     try { const kk = 'khu3:' + t.maDA + '|' + chuanKhu(t.phanKhu); const d = await Store.get(kk); if (d && d.items){ const i = d.items.findIndex(x => kViec(x.maDA, x.phanKhu, x.zone, x.maViec) === k); if (i > -1){ d.items[i] = Object.assign({}, d.items[i], {ngayBD:r.ngayBD, ngayKT:r.ngayKT, nguoiPT:r.nguoiPT, tinhTrang:r.tinhTrang, quanTrong:r.quanTrong}); await Store.set(kk, d); } } } catch(e){}
+    /* 3.19.22: đổ BT Hoàn thành → máy chủ đã chốt các việc đứng trước trong zone; cập nhật ngay trên máy */
+    let nXT = 0;
+    try { const xt = r.xongTruoc || []; if (xt.length){
+      const trung = x => x.maDA === t.maDA && xt.some(g => chuanKhu(g.phanKhu) === chuanKhu(x.phanKhu) && chuanKhu(g.zone) === chuanKhu(x.zone) && g.ma.indexOf(x.maViec) > -1);
+      const chot = ds => (ds || []).forEach(x => { if (trung(x) && x.tinhTrang !== 'HOAN_THANH'){ x.tinhTrang = 'HOAN_THANH'; } });
+      S.danhmuc.forEach(x => { if (trung(x) && x.tinhTrang !== 'HOAN_THANH'){ x.tinhTrang = 'HOAN_THANH'; nXT++; } });
+      const c = await Store.get('cache'); if (c && c.danhmuc){ chot(c.danhmuc); await Store.set('cache', c); }
+      const kk = 'khu3:' + t.maDA + '|' + chuanKhu(t.phanKhu); const d = await Store.get(kk); if (d && d.items){ chot(d.items); await Store.set(kk, d); }
+      nXT = Math.max(nXT, xt.reduce((a, g) => a + g.ma.length, 0));
+    } } catch(e){}
     const m = document.getElementById('sv-modal'); if (m) m.remove();
-    toast(r.soThayDoi ? 'Đã lưu vào sheet DANH_MỤC (' + r.soThayDoi + ' thay đổi)' : 'Không có gì thay đổi');
+    toast(nXT ? 'Đã lưu. Đổ bê tông xong → ' + nXT + ' việc trước đó của tầng tự chuyển Hoàn thành' : (r.soThayDoi ? 'Đã lưu vào sheet DANH_MỤC (' + r.soThayDoi + ' thay đổi)' : 'Không có gì thay đổi'), nXT ? 4500 : undefined);
     renderProgress();
   } catch(e){ toast('Chưa lưu được: ' + e.message, 3500); if (nut){ nut.disabled = false; nut.textContent = 'LƯU THAY ĐỔI'; } }
 }
