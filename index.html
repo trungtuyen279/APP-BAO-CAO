@@ -1083,7 +1083,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.26';
+const APP_VERSION = '3.19.27';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -1600,7 +1600,7 @@ function mhChe(c){ const el = MH.el; MH.che = c; el.querySelectorAll('.mh-seg bu
 /* 3.19.25: biểu đồ ngang % hoàn thành dưới mô hình — cả công trình: tổng + từng toà; chọn 1 toà: tổng toà + từng block.
    Phần thô = số sàn đã đổ BT / tổng số sàn (theo ngày đang kéo); Hoàn thiện = khối lượng đã làm / hợp đồng của nhóm việc đang chọn (S.klNhom). */
 function mhBD(){ const el = MH.el, o = el && el.querySelector('.mh-bd'); if (!o) return; if (!MH.mh || !MH.M){ o.innerHTML = ''; return; }
-  const kh = MH.khoi, bl = MH.M.blocks.filter(b => !kh || kh.ids.indexOf(b.id) > -1), tho = MH.che === 'tho';
+  const kh = MH.khoi, bl = MH.M.blocks.filter(b => !b.khongNhan && (!kh || kh.ids.indexOf(b.id) > -1)), tho = MH.che === 'tho';
   const so = v => (+v).toLocaleString('vi-VN', {maximumFractionDigits: v >= 100 ? 0 : 1}), pc = (a, t) => t > 0 ? Math.min(100, a / t * 100) : 0;
   const cb = s => khongDau(s).toUpperCase().replace(/BLOCK|\s+/g, '');
   let dv = 'sàn', tieuDe = 'Phần thô · sàn đã đổ bê tông', lay, thieu = 0;
