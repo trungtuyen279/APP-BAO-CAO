@@ -1083,7 +1083,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.28';
+const APP_VERSION = '3.19.29';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -1619,7 +1619,7 @@ function mhBD(){ const el = MH.el, o = el && el.querySelector('.mh-bd'); if (!o)
   o.innerHTML = `<div class="bd-h"><b>${escK(tieuDe)}</b><small>${tho ? 'số sàn đã đổ / tổng số sàn' : 'khối lượng đã làm / hợp đồng'}</small></div>` + dong(T, true) + (nhom.length > 1 ? nhom.map(r => dong(r, false)).join('') : '') +
     (!tho && thieu ? `<div class="bd-c">${thieu === bl.length ? 'Nhóm việc này chưa có khối lượng hợp đồng ở phần đang xem.' : thieu + ' block chưa có khối lượng hợp đồng của nhóm việc này.'}</div>` : ''); }
 function mhChu(){ const o = MH.el.querySelector('.mh-chu'); o.innerHTML = MH.che === 'tho'
-  ? '<span><i style="background:#8F9CAD"></i>Đã đổ BT</span><span><i style="background:#F5C21F"></i>Sàn đổ gần nhất</span><span><i style="background:#ED7321"></i>Đang thi công</span><span><i style="background:#7DB0E6"></i>Theo kế hoạch</span><span><i style="background:#E5E8EC;border:1px dashed #9CA3AF"></i>Chưa làm</span>'
+  ? '<span><i style="background:#8F9CAD"></i>Đã đổ BT</span><span><i style="background:#F5C21F"></i>Sàn đổ gần nhất</span><span><i style="background:#ED7321;animation:mh3dNhay 1.1s ease-in-out infinite alternate"></i>Đang thi công (nhấp nháy · kèm ngày KH đổ)</span><span><i style="background:#7DB0E6"></i>Theo kế hoạch</span><span><i style="background:#E5E8EC;border:1px dashed #9CA3AF"></i>Chưa làm</span>'
   : '<span><i style="background:#2E9E5C"></i>Xong</span><span><i style="background:#F59E1A"></i>Đang làm</span><span><i style="background:#CCD1D9"></i>Kết cấu đã có</span><span>Tầng chưa làm: không hiện tường</span>'; }
 function mhChon(c){ const t = MH.el.querySelector('.mh-tin'); if (!c){ t.innerHTML = 'Chạm vào một tầng để xem tình trạng.'; return; }
   const ten = c.ham ? (c.tang === 'Ham' ? 'Nền tầng hầm' : 'Cột, vách hầm + sàn cos ±0.00') : c.tang === 'Tum' ? 'Sàn mái (R1FL)' : c.tang === 'Mai' ? 'Mái tum (PHRF)' : 'Tầng ' + c.tang, s = c.tho;
