@@ -1,6 +1,6 @@
 /* MÔ HÌNH 3D TIẾN ĐỘ — app BÁO CÁO CÔNG VIỆC BCH (LICOGI13FC)
    WebGL thuần, không dùng thư viện ngoài. Chỉ tải khi dự án có mô hình (mh3d/<MA_DA>.json).
-   MH3D.mo(khung, moHinh, tinhTrang, {khiChon, homNay}) → {che(mode, nhom), khoi([id…]), datTT(tt), hien({truc,tang,ngay,haTang}), denNgay('yyyy-mm-dd'|null), tuDo(bool), mien(), goc(), huy()}
+   MH3D.mo(khung, moHinh, tinhTrang, {khiChon, homNay}) → {che(mode, nhom), khoi([id…]), datTT(tt), hien({truc,tang,ngay,haTang}), denNgay('yyyy-mm-dd'|null), tuDo(bool), mien(), goc(), thongKe(), huy()}
    moHinh  : {hTang, hTum, cao?:[cao độ sàn từng tầng, dm], blocks:[{id, ten?, pk, n, bb, cols, walls, core, ham?:sâu hầm, vach?, tu?, den?}], ho?:[x1,y1,x2,y2,sâu], lap?:[[x1,y1,x2,y2]], nen?, nhin?, truc:{x:[[tên,x]], y:[[tên,y,a,b]]},
               haTang:{khu, duong, via, rao, cong, nha, net}}                                   (đơn vị dm)
    tinhTrang: {tho:{<block>:{<tầng>:[mức 0|1|2, ngày xong, ngày KH]}}, ht:{<block>:{<nhóm>:{<tầng>: tỷ lệ 0..1}}}}  — tầng: 1…n, 'Tum', 'Mai'; khối tầng hầm (ham): 'Mong' (đào đất + móng), 'Ham' (nền hầm), '1' (cột vách hầm + sàn ±0.00) */
@@ -241,6 +241,7 @@
       denNgay: function(d){ S.den = d || null; tinhTT(); yeuCau(); },
       tuDo: function(b){ S.tuDo = !!b; cv.style.touchAction = b ? 'none' : 'pan-y'; yeuCau(); },
       mien: function(){ var a = '9', b = ''; B.forEach(function(o){ for (var i = o.iS; i <= o.iN; i++){ var d = duLieu(o, i); [d[1], d[2]].forEach(function(x){ if (x){ if (x < a) a = x; if (x > b) b = x; } }); } }); return a === '9' ? null : {tu:a, den:b, homNay:HOM}; },
+      thongKe: function(){ return B.map(function(o){ var r = {id:o.id, ten:o.b.ten || '', pk:o.b.pk, tong:0, xong:0, dang:0, kh:0}, i; for (i = o.iS; i <= o.iN; i++){ r.tong++; if (o.st[i] === 2) r.xong++; else if (o.st[i] === 1) r.dang++; else if (o.st[i] === 3) r.kh++; } return r; }); },   // số sàn theo trạng thái (theo ngày đang kéo)
       goc: function(yaw, pitch, xa){ S.yaw = yaw; S.pitch = pitch; if (xa) S.xa = xa; yeuCau(); },
       veLai: yeuCau,
       huy: function(){ if (ro) ro.disconnect(); khung.innerHTML = ''; }

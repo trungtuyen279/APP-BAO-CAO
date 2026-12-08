@@ -69,13 +69,25 @@ main{flex:1;overflow-y:auto;padding:13px 13px 128px}
 /* 3.19.23: mô phỏng tiến độ 3D */
 .mh{background:#fff}.mh-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .mh-seg{display:flex;border:1px solid var(--brand);border-radius:9px;overflow:hidden}.mh-seg button{border:0;background:#fff;color:var(--brand);padding:6px 11px;font:600 12.5px inherit}.mh-seg button.on{background:var(--brand);color:#fff}
-.mh-nhom{padding:6px 7px;border:1px solid var(--line);border-radius:9px;font:600 12.5px inherit;background:#fff;max-width:46%}
+.mh-nhom{padding:6px 7px;border:1px solid var(--line);border-radius:9px;font:600 12.5px inherit;background:#fff;flex:1;min-width:0}
 .mh-dong{display:none;margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font:600 12.5px inherit}
-.mh-chip{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px}.mh-chip button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 11px;font:600 12px inherit;color:#374151}.mh-chip button.on{background:#111827;color:#fff;border-color:#111827}
-.mh-bat{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:11.5px;color:#374151;margin-bottom:6px}.mh-bat input{vertical-align:-2px;margin:0 3px 0 0}
+.mh-chip{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px}.mh-chip button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 11px;font:600 12px inherit;color:#374151}.mh-chip button.on{background:linear-gradient(180deg,#4C93F5,#1D5FD0);color:#fff;border-color:#1A56BD;box-shadow:0 2px 0 #1747A0,inset 0 1px 0 rgba(255,255,255,.35)}
+.mh-bat{display:flex;gap:5px;margin-bottom:9px}.mh-bat button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #C3CCD9;background:linear-gradient(180deg,#fff,#E9EEF5);color:#64748B;border-radius:8px;padding:5px 4px;font:600 11.5px inherit;white-space:nowrap;box-shadow:0 2px 0 #C3CCD9,inset 0 1px 0 #fff;transition:transform .08s}.mh-bat button:active{transform:translateY(2px);box-shadow:none}
+.mh-bat button::before{content:'';width:9px;height:9px;border-radius:50%;border:1.5px solid #9CA3AF;box-sizing:border-box;flex:0 0 auto}.mh-bat button.on{border-color:#1A56BD;color:#fff;background:linear-gradient(180deg,#4C93F5,#1D5FD0);box-shadow:0 2px 0 #1747A0,inset 0 1px 0 rgba(255,255,255,.35)}.mh-bat button.on::before{border-color:#fff;background:#fff}
+.mh-bd{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 11px 4px;background:#fff}.mh-bd:empty{display:none}
+.bd-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.bd-h b{font-size:12.5px;color:#111827}.bd-h small{font-size:10.5px;color:#6B7280;text-align:right}
+.bd-r{margin-bottom:8px}.bd-l{display:flex;align-items:baseline;gap:6px;font-size:12px;color:#374151}.bd-l span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.bd-l small{color:#6B7280;font-size:10.5px;white-space:nowrap}.bd-l b{min-width:38px;text-align:right;color:#111827;font-variant-numeric:tabular-nums}
+.bd-t{display:flex;height:10px;border-radius:5px;background:#E3E8EF;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 2px rgba(15,23,42,.22)}.bd-t i{display:block;height:100%;background-image:linear-gradient(180deg,rgba(255,255,255,.50),rgba(255,255,255,.08) 50%,rgba(0,0,0,.14));box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}.bd-t i:last-child{border-radius:0 5px 5px 0}
+.bd-r.tong{padding-bottom:9px;border-bottom:1px dashed var(--line);margin-bottom:9px}.bd-r.tong .bd-l{font-size:13px}.bd-r.tong .bd-l span{color:#1D5FD0;font-weight:700}.bd-r.tong .bd-l b{font-size:15px;color:#1D5FD0}.bd-r.tong .bd-t{height:14px;border-radius:7px}.bd-r.tong .bd-t i:last-child{border-radius:0 7px 7px 0}
+.bd-c{font-size:10.5px;color:#6B7280;margin:-2px 0 7px}.mh.mh-toan .mh-bd{max-height:26vh;overflow-y:auto}
 .mh-kh{height:330px;background:#F6F7F9;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .mh-keo{margin-top:8px}.mh-keo-t{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#374151;min-height:24px}.mh-keo-t button{border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:12px;padding:2px 9px;font:600 11px inherit}
-.mh-keo input{width:100%;margin:4px 0 0;accent-color:var(--brand)}
+.mh-keo-t button{border-color:#1D5FD0 !important;color:#1D5FD0 !important}
+.mh-keo input{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:4px 0 0;background:transparent;--p:0%}
+.mh-keo input::-webkit-slider-runnable-track{height:12px;border-radius:6px;border:1px solid #B8C4D6;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 55%,rgba(0,0,0,.10)),linear-gradient(90deg,#2F7BEA var(--p),#E3E8EF var(--p));box-shadow:inset 0 1px 2px rgba(15,23,42,.22)}
+.mh-keo input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-6px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#8DBBFA,#1D5FD0 65%);box-shadow:0 2px 4px rgba(15,23,42,.40)}
+.mh-keo input::-moz-range-track{height:12px;border-radius:6px;border:1px solid #B8C4D6;background:#E3E8EF;box-shadow:inset 0 1px 2px rgba(15,23,42,.22)}.mh-keo input::-moz-range-progress{height:12px;border-radius:6px;background:linear-gradient(180deg,#5A9DF6,#1D5FD0)}
+.mh-keo input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#8DBBFA,#1D5FD0 65%);box-shadow:0 2px 4px rgba(15,23,42,.40)}
 .mh-chu{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:10.5px;color:#4B5563;margin-top:6px}.mh-chu i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
 .mh-tin{font-size:12px;color:#374151;margin-top:6px;min-height:32px}.mh-tin small{color:#6B7280}
 .mh.mh-toan{position:fixed;inset:0;z-index:65;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
@@ -1071,7 +1083,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.24';
+const APP_VERSION = '3.19.26';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -1548,44 +1560,64 @@ function mhSoNgay(a, b){ return Math.round((new Date(b + 'T00:00:00Z') - new Dat
 function mhGan(maDA){
   const cho = $('mh-cho'); if (!cho) return;
   if (MH.el && MH.da === maDA){ cho.appendChild(MH.el); if (MH.mh){ MH.mh.datTT(S.mh3d[maDA]); mhMien(); } return; }
-  if (MH.mh){ try { MH.mh.huy(); } catch(e){} } MH.mh = null; MH.da = maDA; MH.che = 'tho';
+  if (MH.mh){ try { MH.mh.huy(); } catch(e){} } MH.mh = null; MH.da = maDA; MH.che = 'tho'; MH.khoi = null; MH.M = null;
   const el = MH.el = document.createElement('div'); el.className = 'mh';
   el.innerHTML = `<div class="mh-r"><div class="mh-seg"><button data-c="tho" class="on">Phần thô</button><button data-c="ht">Hoàn thiện</button></div>
       <select class="mh-nhom" style="display:none"></select><button class="mh-dong" onclick="mhToan(false)">✕ Đóng</button></div>
     <div class="mh-chip"></div>
-    <div class="mh-bat"><label><input type="checkbox" data-b="truc" checked> Trục</label><label><input type="checkbox" data-b="tang" checked> Cao độ</label>
-      <label><input type="checkbox" data-b="ngay"> Ngày đổ BT các tầng</label><label><input type="checkbox" data-b="haTang" checked> Hạ tầng</label></div>
+    <div class="mh-bat"><button data-b="truc" class="on">Trục</button><button data-b="tang" class="on">Cao độ</button><button data-b="ngay">Ngày đổ BT</button><button data-b="haTang" class="on">Hạ tầng</button></div>
     <div class="mh-kh"><div class="empty">Đang tải mô hình…</div></div>
     <div class="mh-keo"><div class="mh-keo-t"><span class="mh-keo-n"></span><button onclick="mhHomNay()">Hôm nay</button></div><input type="range" min="0" max="1" value="0" step="1"></div>
-    <div class="mh-chu"></div><div class="mh-tin">Kéo ngang để xoay · bấm “Toàn màn hình” để phóng to, xoay tự do · chạm vào một tầng để xem.</div>`;
+    <div class="mh-chu"></div><div class="mh-bd"></div><div class="mh-tin">Kéo ngang để xoay · bấm “Toàn màn hình” để phóng to, xoay tự do · chạm vào một tầng để xem.</div>`;
   cho.appendChild(el);
   el.querySelectorAll('.mh-seg button').forEach(b => b.onclick = () => mhChe(b.dataset.c));
   el.querySelector('.mh-nhom').onchange = () => mhChe('ht');
-  el.querySelectorAll('.mh-bat input').forEach(i => i.onchange = () => { const o = {}; el.querySelectorAll('.mh-bat input').forEach(x => o[x.dataset.b] = x.checked); if (MH.mh) MH.mh.hien(o); });
+  el.querySelectorAll('.mh-bat button').forEach(i => i.onclick = () => { i.classList.toggle('on'); const o = {}; el.querySelectorAll('.mh-bat button').forEach(x => o[x.dataset.b] = x.classList.contains('on')); if (MH.mh) MH.mh.hien(o); });
   el.querySelector('.mh-keo input').oninput = mhKeo;
   Promise.all([napJS('./mohinh3d.js?v=' + APP_VERSION), fetch('./mh3d/' + encodeURIComponent(maDA) + '.json?v=' + APP_VERSION).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })])
     .then(kq => { if (MH.da !== maDA || MH.el !== el) return;
-      const M = kq[1], kh = el.querySelector('.mh-kh'); kh.innerHTML = '';
+      const M = MH.M = kq[1], kh = el.querySelector('.mh-kh'); kh.innerHTML = '';
       MH.mh = MH3D.mo(kh, M, S.mh3d[maDA] || {}, {homNay: homNayISO(), khiChon: mhChon}); if (!MH.mh) return;
       const toa = []; M.blocks.forEach(b => { let t = toa.find(x => x.pk === b.pk); if (!t) toa.push(t = {pk:b.pk, ids:[]}); t.ids.push(b.id); });
       const cs = el.querySelector('.mh-chip'); [{pk:'Cả công trình', ids:null}].concat(toa).forEach((t, k) => { const b = document.createElement('button'); b.textContent = t.pk; if (!k) b.className = 'on';
-        b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.className = ''); b.className = 'on'; MH.mh.khoi(t.ids); }; cs.appendChild(b); });
+        b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.className = ''); b.className = 'on'; MH.khoi = t.ids ? t : null; MH.mh.khoi(t.ids); mhBD(); }; cs.appendChild(b); });
       const nh = (S.mh3d[maDA] || {}).nhom || []; el.querySelector('.mh-nhom').innerHTML = nh.map(n => `<option value="${n[0]}">${escK(n[1])}</option>`).join('');
-      mhMien(); mhChu(); })
+      mhMien(); mhChu(); mhBD(); })
     .catch(e => { const kh = el.querySelector('.mh-kh'); if (kh) kh.innerHTML = '<div class="empty">Chưa tải được mô hình 3D' + (navigator.onLine ? ' (' + escK(e.message) + ')' : ' — cần có mạng lần đầu') + '.</div>'; });
 }
 function mhMien(){ const el = MH.el, r = MH.mh && MH.mh.mien(), k = el && el.querySelector('.mh-keo'); if (!k) return; if (!r){ k.style.display = 'none'; return; }
   MH.tu = r.tu; MH.homNay = homNayISO(); const den = r.den > MH.homNay ? r.den : MH.homNay, inp = k.querySelector('input');
   inp.max = mhSoNgay(r.tu, den); if (MH.den == null) inp.value = mhSoNgay(r.tu, MH.homNay); mhKeo(); }
 function mhKeo(){ const el = MH.el, inp = el.querySelector('.mh-keo input'), d = mhCongNgay(MH.tu, +inp.value), hn = d === MH.homNay;
-  MH.den = hn ? null : d; if (MH.mh) MH.mh.denNgay(MH.den);
+  MH.den = hn ? null : d; if (MH.mh) MH.mh.denNgay(MH.den); inp.style.setProperty('--p', (+inp.max > 0 ? +inp.value / +inp.max * 100 : 0) + '%');
   el.querySelector('.mh-keo-n').innerHTML = hn ? 'Tiến độ đến <b>hôm nay ' + mhNgay(d) + '</b>' : d < MH.homNay ? 'Tiến độ tại ngày <b>' + mhNgay(d) + '</b>' : 'Dự kiến đến <b>' + mhNgay(d) + '</b> · theo ngày đổ kế hoạch';
-  el.querySelector('.mh-keo button').style.visibility = hn ? 'hidden' : 'visible'; }
+  el.querySelector('.mh-keo button').style.visibility = hn ? 'hidden' : 'visible'; mhBD(); }
 function mhHomNay(){ const inp = MH.el.querySelector('.mh-keo input'); inp.value = mhSoNgay(MH.tu, MH.homNay); mhKeo(); }
 function mhChe(c){ const el = MH.el; MH.che = c; el.querySelectorAll('.mh-seg button').forEach(b => b.className = b.dataset.c === c ? 'on' : '');
   const s = el.querySelector('.mh-nhom'); s.style.display = c === 'ht' && s.options.length ? '' : 'none'; el.querySelector('.mh-keo').style.display = c === 'tho' && MH.tu ? '' : 'none';
   if (c === 'ht' && MH.den){ MH.den = null; if (MH.mh) MH.mh.denNgay(null); mhHomNay(); }
-  if (MH.mh) MH.mh.che(c, s.value); mhChu(); }
+  if (MH.mh) MH.mh.che(c, s.value); mhChu(); mhBD(); }
+/* 3.19.25: biểu đồ ngang % hoàn thành dưới mô hình — cả công trình: tổng + từng toà; chọn 1 toà: tổng toà + từng block.
+   Phần thô = số sàn đã đổ BT / tổng số sàn (theo ngày đang kéo); Hoàn thiện = khối lượng đã làm / hợp đồng của nhóm việc đang chọn (S.klNhom). */
+function mhBD(){ const el = MH.el, o = el && el.querySelector('.mh-bd'); if (!o) return; if (!MH.mh || !MH.M){ o.innerHTML = ''; return; }
+  const kh = MH.khoi, bl = MH.M.blocks.filter(b => !kh || kh.ids.indexOf(b.id) > -1), tho = MH.che === 'tho';
+  const so = v => (+v).toLocaleString('vi-VN', {maximumFractionDigits: v >= 100 ? 0 : 1}), pc = (a, t) => t > 0 ? Math.min(100, a / t * 100) : 0;
+  const cb = s => khongDau(s).toUpperCase().replace(/BLOCK|\s+/g, '');
+  let dv = 'sàn', tieuDe = 'Phần thô · sàn đã đổ bê tông', lay, thieu = 0;
+  if (tho){ const tk = {}; MH.mh.thongKe().forEach(x => tk[x.id] = x); lay = b => { const x = tk[b.id] || {}; return {a:x.xong || 0, k:x.kh || 0, t:x.tong || 0}; }; }
+  else { const sel = el.querySelector('.mh-nhom'), g = (S.klNhom || []).find(x => x.maDA === MH.da && x.ma === sel.value);
+    dv = g ? g.dv : ''; tieuDe = 'Hoàn thiện · ' + (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '');
+    lay = b => { const x = g && (g.blocks || []).find(y => y.dv === g.dv && cb(y.b) === cb(b.id)); if (!x || !(x.hd > 0)) thieu++; return {a:x ? x.da : 0, k:0, t:x ? x.hd : 0}; }; }
+  const nhom = [], T = {a:0, k:0, t:0};
+  bl.forEach(b => { const v = lay(b), ten = kh ? (b.ten || 'Block ' + b.id) : b.pk; let r = nhom.find(x => x.ten === ten); if (!r) nhom.push(r = {ten:ten, a:0, k:0, t:0});
+    r.a += v.a; r.k += v.k; r.t += v.t; T.a += v.a; T.k += v.k; T.t += v.t; });
+  const mau = tho ? '#4C93F5' : '#2E9E5C';
+  const dong = (r, tong) => { const p = pc(r.a, r.t), pk = Math.min(100 - p, pc(r.k, r.t));
+    return `<div class="bd-r${tong ? ' tong' : ''}"><div class="bd-l"><span>${escK(r.ten)}</span><small>${r.t > 0 ? so(r.a) + ' / ' + so(r.t) + ' ' + escK(dv) + (r.k ? ' · KH +' + so(r.k) : '') : 'chưa có khối lượng'}</small><b>${p.toFixed(p > 0 && p < 10 ? 1 : 0).replace('.', ',')}%</b></div>
+      <div class="bd-t"><i style="width:${p}%;background-color:${tong ? '#1D5FD0' : mau}"></i>${pk > 0 ? `<i style="width:${pk}%;background-color:#B9D4F7"></i>` : ''}</div></div>`; };
+  T.ten = kh ? kh.pk : 'Cả công trình';
+  o.innerHTML = `<div class="bd-h"><b>${escK(tieuDe)}</b><small>${tho ? 'số sàn đã đổ / tổng số sàn' : 'khối lượng đã làm / hợp đồng'}</small></div>` + dong(T, true) + (nhom.length > 1 ? nhom.map(r => dong(r, false)).join('') : '') +
+    (!tho && thieu ? `<div class="bd-c">${thieu === bl.length ? 'Nhóm việc này chưa có khối lượng hợp đồng ở phần đang xem.' : thieu + ' block chưa có khối lượng hợp đồng của nhóm việc này.'}</div>` : ''); }
 function mhChu(){ const o = MH.el.querySelector('.mh-chu'); o.innerHTML = MH.che === 'tho'
   ? '<span><i style="background:#8F9CAD"></i>Đã đổ BT</span><span><i style="background:#F5C21F"></i>Sàn đổ gần nhất</span><span><i style="background:#ED7321"></i>Đang thi công</span><span><i style="background:#7DB0E6"></i>Theo kế hoạch</span><span><i style="background:#E5E8EC;border:1px dashed #9CA3AF"></i>Chưa làm</span>'
   : '<span><i style="background:#2E9E5C"></i>Xong</span><span><i style="background:#F59E1A"></i>Đang làm</span><span><i style="background:#CCD1D9"></i>Kết cấu đã có</span><span>Tầng chưa làm: không hiện tường</span>'; }
