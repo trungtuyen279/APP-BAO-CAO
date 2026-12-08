@@ -1,14 +1,14 @@
 /* MÔ HÌNH 3D TIẾN ĐỘ — app BÁO CÁO CÔNG VIỆC BCH (LICOGI13FC)
    WebGL thuần, không dùng thư viện ngoài. Chỉ tải khi dự án có mô hình (mh3d/<MA_DA>.json).
    MH3D.mo(khung, moHinh, tinhTrang, {khiChon, homNay}) → {che(mode, nhom), khoi([id…]), datTT(tt), hien({truc,tang,ngay,haTang}), denNgay('yyyy-mm-dd'|null), tuDo(bool), mien(), goc(), huy()}
-   moHinh  : {hTang, hTum, cao?:[cao độ sàn từng tầng, dm], blocks:[{id, pk, n, bb, cols, walls, core}], truc:{x:[[tên,x]], y:[[tên,y,a,b]]},
+   moHinh  : {hTang, hTum, cao?:[cao độ sàn từng tầng, dm], blocks:[{id, ten?, pk, n, bb, cols, walls, core, ham?:sâu hầm, vach?, tu?, den?}], ho?:[x1,y1,x2,y2,sâu], lap?:[[x1,y1,x2,y2]], nen?, nhin?, truc:{x:[[tên,x]], y:[[tên,y,a,b]]},
               haTang:{khu, duong, via, rao, cong, nha, net}}                                   (đơn vị dm)
-   tinhTrang: {tho:{<block>:{<tầng>:[mức 0|1|2, ngày xong, ngày KH]}}, ht:{<block>:{<nhóm>:{<tầng>: tỷ lệ 0..1}}}}  — tầng: 1…n, 'Tum', 'Mai' */
+   tinhTrang: {tho:{<block>:{<tầng>:[mức 0|1|2, ngày xong, ngày KH]}}, ht:{<block>:{<nhóm>:{<tầng>: tỷ lệ 0..1}}}}  — tầng: 1…n, 'Tum', 'Mai'; khối tầng hầm (ham): 'Mong' (đào đất + móng), 'Ham' (nền hầm), '1' (cột vách hầm + sàn ±0.00) */
 (function(G){
   'use strict';
-  var MAU = { xong:[0.56,0.61,0.68,1], moi:[0.96,0.76,0.12,1], dang:[0.93,0.45,0.13,1], kh:[0.49,0.69,0.90,1], chua:[0.55,0.60,0.68,0.13], nen:[0.80,0.82,0.85,1],
+  var MAU = { xong:[0.56,0.61,0.68,1], moi:[0.96,0.76,0.12,1], dang:[0.93,0.45,0.13,1], dangMo:[0.93,0.45,0.13,0.30], kh:[0.49,0.69,0.90,1], chua:[0.55,0.60,0.68,0.13], nen:[0.80,0.82,0.85,1],
               tXong:[0.18,0.62,0.36,1], tDang:[0.96,0.62,0.10,1], dat:[0.86,0.88,0.84,1], khu:[0.91,0.91,0.89,1], duong:[0.40,0.42,0.46,1], via:[0.72,0.80,0.66,1],
-              rao:[0.35,0.38,0.44,1], cong:[0.78,0.06,0.18,1], nha:[0.93,0.90,0.80,1], net:[0.60,0.62,0.66,1], truc:[0.78,0.06,0.18,1] };
+              rao:[0.35,0.38,0.44,1], day:[0.74,0.68,0.57,1], taluy:[0.66,0.60,0.50,1], cong:[0.78,0.06,0.18,1], nha:[0.93,0.90,0.80,1], net:[0.60,0.62,0.66,1], truc:[0.78,0.06,0.18,1] };
   function hop(V, I, x1, y1, z1, x2, y2, z2){           // 1 hộp = 8 đỉnh, 10 tam giác (bỏ đáy)
     var b = V.length / 3;
     V.push(x1,y1,z1, x2,y1,z1, x2,y2,z1, x1,y2,z1, x1,y1,z2, x2,y1,z2, x2,y2,z2, x1,y2,z2);
@@ -45,34 +45,39 @@
     function sh(t, s){ var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
     var pg = gl.createProgram();
     gl.attachShader(pg, sh(gl.VERTEX_SHADER, 'attribute vec3 p;uniform mat4 m;varying vec3 w;void main(){w=p;gl_Position=m*vec4(p,1.0);}'));
-    gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, (dao ? '#extension GL_OES_standard_derivatives : enable\n' : '') + 'precision mediump float;uniform vec4 c;uniform float f;varying vec3 w;void main(){float s=1.0;if(f<0.5){' +
+    gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, (dao ? '#extension GL_OES_standard_derivatives : enable\n' : '') + 'precision mediump float;uniform vec4 c;uniform vec4 k;uniform float f;varying vec3 w;void main(){float s=1.0;if(f>0.5&&w.z<0.0&&w.z>-7.0&&w.x>k.x&&w.y>k.y&&w.x<k.z&&w.y<k.w)discard;if(f<0.5){' +
       (dao ? 'vec3 n=normalize(cross(dFdx(w),dFdy(w)));s=abs(n.z)*1.0+abs(n.x)*0.80+abs(n.y)*0.62;' : 's=0.85;') + '}gl_FragColor=vec4(c.rgb*s,c.a);}'));
     gl.linkProgram(pg); gl.useProgram(pg);
-    var uM = gl.getUniformLocation(pg, 'm'), uC = gl.getUniformLocation(pg, 'c'), uF = gl.getUniformLocation(pg, 'f'), aP = gl.getAttribLocation(pg, 'p'); gl.enableVertexAttribArray(aP);
+    var uM = gl.getUniformLocation(pg, 'm'), uC = gl.getUniformLocation(pg, 'c'), uF = gl.getUniformLocation(pg, 'f'), uK = gl.getUniformLocation(pg, 'k'), aP = gl.getAttribLocation(pg, 'p'); gl.enableVertexAttribArray(aP);
 
     var H = M.hTang, HT = M.hTum || H, DS = 2;                  // DS: dày sàn (dm)
-    var B = M.blocks.map(function(b){ var z = [0, 0], i; for (i = 2; i <= b.n + 1; i++) z[i] = (M.cao && M.cao[i - 1] != null) ? M.cao[i - 1] : (i - 1) * H; z[b.n + 2] = z[b.n + 1] + HT;
-      return {b:b, id:b.id, n:b.n, z:z, pt:[], tg:[], st:[], bufT:null, bufW:null}; });   // z[i] = cao độ mặt sàn "tầng i" (z[1] = 0)
-    function tenTang(b, i){ return i <= b.n ? String(i) : (i === b.n + 1 ? 'Tum' : 'Mai'); }
-    function tenHien(b, i){ return i <= b.n ? 'T' + i : (i === b.n + 1 ? 'Mái' : 'Tum'); }
+    var B = M.blocks.map(function(b){ var z = [0, 0], i; for (i = 2; i <= b.n + 1; i++) z[i] = (M.cao && M.cao[i - 1] != null) ? M.cao[i - 1] : (i - 1) * H; z[b.n + 2] = z[b.n + 1] + HT; if (b.ham) z[0] = -b.ham;
+      var i0 = b.tu != null ? b.tu : 1;                        // i0…iN: các phần tử của khối; iS: phần tử đầu tiên lấy tình trạng từ danh mục
+      return {b:b, id:b.id, n:b.n, z:z, pt:[], tg:[], st:[], bufT:null, bufW:null, i0:i0, iN:b.den != null ? b.den : b.n + 2, iS:b.ham ? 0 : Math.max(2, i0), dat:null}; });   // z[i] = cao độ mặt sàn "tầng i" (z[1] = 0)
+    function tenTang(b, i){ return i === 0 ? 'Ham' : i <= b.n ? String(i) : (i === b.n + 1 ? 'Tum' : 'Mai'); }
+    function tenHien(b, i){ return i === 0 ? 'Nền hầm' : i <= b.n ? (b.ham ? 'Sàn T' : 'T') + i : (i === b.n + 1 ? 'Mái' : 'Tum'); }
     function nap(V, I){ var v = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Int16Array(V), gl.STATIC_DRAW);
       var x = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, x); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW); return {v:v, x:x}; }
 
     function dungTho(o){                                         // kết cấu: cột dưới sàn + sàn của "tầng i" (i = 1…n+2)
       var b = o.b, V = [], I = [], k, i, c = b.cols, bb = b.bb;
-      for (i = 1; i <= b.n + 2; i++){
+      for (i = o.i0; i <= o.iN; i++){
         var d0 = I.length, z = o.z[i], zd = o.z[i - 1] || 0;
+        if (i === 0){ hop(V, I, bb[0], bb[1], z - 5, bb[2], bb[3], z); o.pt[0] = {d:d0, n:I.length - d0, hop:[bb[0], bb[1], z - 5, bb[2], bb[3], z]}; continue; }   // nền tầng hầm
         if (i <= b.n + 1){
-          if (i > 1) for (k = 0; k < c.length; k += 4) hop(V, I, c[k], c[k+1], zd, c[k+2], c[k+3], z - DS);
-          hop(V, I, bb[0] - 3, bb[1] - 3, z - DS, bb[2] + 3, bb[3] + 3, z);
+          if (i > 1 || b.ham) for (k = 0; k < c.length; k += 4) hop(V, I, c[k], c[k+1], zd, c[k+2], c[k+3], z - DS);
+          if (b.ham && b.vach) for (k = 0; k < b.vach.length; k += 4) hop(V, I, b.vach[k], b.vach[k+1], zd, b.vach[k+2], b.vach[k+3], z - DS);
+          var dS = I.length; hop(V, I, bb[0] - 3, bb[1] - 3, z - DS, bb[2] + 3, bb[3] + 3, z);
         } else {                                                 // tum: khung nhỏ trên lõi thang
           (b.core.length ? b.core : [[(bb[0]+bb[2])/2 - 30, (bb[1]+bb[3])/2 - 20, (bb[0]+bb[2])/2 + 30, (bb[1]+bb[3])/2 + 20]]).forEach(function(r){
             hop(V, I, r[0], r[1], zd, r[0] + 3, r[1] + 3, z - DS); hop(V, I, r[2] - 3, r[1], zd, r[2], r[1] + 3, z - DS);
             hop(V, I, r[0], r[3] - 3, zd, r[0] + 3, r[3], z - DS); hop(V, I, r[2] - 3, r[3] - 3, zd, r[2], r[3], z - DS);
             hop(V, I, r[0] - 3, r[1] - 3, z - DS, r[2] + 3, r[3] + 3, z); });
         }
-        o.pt[i] = {d:d0, n:I.length - d0, hop:[bb[0], bb[1], i > 1 ? zd : -DS, bb[2], bb[3], z]};
+        o.pt[i] = {d:d0, n:I.length - d0, hop:[bb[0], bb[1], (i > 1 || b.ham) ? zd : -DS, bb[2], bb[3], z]};
+        if (b.ham && i === 1){ o.cotHam = {d:d0, n:dS - d0}; o.sanHam = {d:dS, n:I.length - dS}; }     // sàn ±0.00 đang thi công: cột vách đặc, sàn mờ để còn thấy nền hầm
       }
+      if (b.ham){ var dd = I.length; hop(V, I, bb[0], bb[1], -(M.ho ? M.ho[4] : b.ham + 5), bb[2], bb[3], -3); o.dat = {d:dd, n:I.length - dd}; }   // khối đất: zone chưa đào
       o.bufT = nap(V, I);
     }
     function dungTuong(o){                                       // hoàn thiện: tường tầng i đứng trên sàn i (i = 1…n)
@@ -87,7 +92,7 @@
     /* nền + hạ tầng: đường, vỉa hè, khu đất, hàng rào, cổng, nhà bảo vệ, nét đường nội bộ, trục */
     var HTg = M.haTang || null, nen = {V:[], I:[], pt:[]}, netBuf = null, netN = 0, trucBuf = null, trucN = 0;
     function phan(mau, phang, lam){ var d0 = nen.I.length; lam(); nen.pt.push({d:d0, n:nen.I.length - d0, c:mau, f:phang, ht:nen.pt.length > 0}); }
-    phan(MAU.dat, 1, function(){ var r = HTg ? [-1000, -960, 1000, 1080] : [-700, -760, 700, 760]; mat(nen.V, nen.I, [[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]], -6); });
+    phan(MAU.dat, 1, function(){ var r = M.nen || (HTg ? [-1000, -960, 1000, 1080] : [-700, -760, 700, 760]); mat(nen.V, nen.I, [[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]], -6); });
     if (HTg){
       phan(MAU.via, 1, function(){ HTg.via.forEach(function(q){ mat(nen.V, nen.I, q, -5); }); });
       phan(MAU.duong, 1, function(){ HTg.duong.forEach(function(q){ mat(nen.V, nen.I, q, -4); }); });
@@ -98,6 +103,12 @@
       var nv = []; for (var q = 0; q < HTg.net.length; q += 4) nv.push(HTg.net[q], HTg.net[q+1], -2, HTg.net[q+2], HTg.net[q+3], -2);
       netBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, netBuf); gl.bufferData(gl.ARRAY_BUFFER, new Int16Array(nv), gl.STATIC_DRAW); netN = nv.length / 3;
     }
+    if (M.ho){ var ho = M.ho;                                   // hố đào tầng hầm: đáy + taluy; nền phía trên bị khoét trong shader
+      phan(MAU.day, 1, function(){ mat(nen.V, nen.I, [[ho[0],ho[1]],[ho[2],ho[1]],[ho[2],ho[3]],[ho[0],ho[3]]], -ho[4]); }); nen.pt[nen.pt.length - 1].ht = false;
+      phan(MAU.taluy, 0, function(){ hop(nen.V, nen.I, ho[0] - 3, ho[1] - 3, -ho[4], ho[2] + 3, ho[1], -3); hop(nen.V, nen.I, ho[0] - 3, ho[3], -ho[4], ho[2] + 3, ho[3] + 3, -3);
+        hop(nen.V, nen.I, ho[0] - 3, ho[1], -ho[4], ho[0], ho[3], -3); hop(nen.V, nen.I, ho[2], ho[1], -ho[4], ho[2] + 3, ho[3], -3); }); nen.pt[nen.pt.length - 1].ht = false;
+      phan(MAU.khu, 0, function(){ (M.lap || []).forEach(function(q){ hop(nen.V, nen.I, q[0], q[1], -ho[4], q[2], q[3], -3); }); }); nen.pt[nen.pt.length - 1].ht = false;
+      gl.uniform4f(uK, ho[0], ho[1], ho[2], ho[3]); } else gl.uniform4f(uK, 1, 1, 0, 0);
     var bufNen = nap(nen.V, nen.I);
     var TR = M.truc || null, trucNhan = [], CA = [1e9, 1e9, -1e9, -1e9];                      // CA: bao của cả công trình
     M.blocks.forEach(function(b){ CA[0] = Math.min(CA[0], b.bb[0]); CA[1] = Math.min(CA[1], b.bb[1]); CA[2] = Math.max(CA[2], b.bb[2]); CA[3] = Math.max(CA[3], b.bb[3]); });
@@ -107,21 +118,24 @@
         trucNhan.push({ten:t[0], x:null, y:t[1], trai:t[2] !== 1, phai:t[3] !== 1}); });
       trucBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, trucBuf); gl.bufferData(gl.ARRAY_BUFFER, new Int16Array(tv), gl.STATIC_DRAW); trucN = tv.length / 3; }
 
-    var S = {che:'tho', nhom:null, khoi:null, yaw:-0.62, pitch:0.52, xa:2500, tam:[0, 0, 200], ban:true, truc:true, tang:true, ngay:false, haTang:true, den:null, tuDo:false};
+    var NH = M.nhin || {}, S = {che:'tho', nhom:null, khoi:null, yaw:NH.yaw != null ? NH.yaw : -0.62, pitch:NH.pitch || 0.52, xa:NH.xa || 2500, tam:[0, 0, NH.z != null ? NH.z : 200], ban:true, truc:true, tang:true, ngay:false, haTang:true, den:null, tuDo:false};
+    S.tam0 = S.tam.slice(); S.xa0 = S.xa;
     var HOM = tc.homNay || new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
     function an(o){ return S.khoi && S.khoi.indexOf(o.id) < 0; }
     function duLieu(o, i){ var t = TT && TT.tho && TT.tho[o.id] && TT.tho[o.id][tenTang(o.b, i)]; return t || [0, '', '']; }
     /* trạng thái từng tầng: 0 chưa · 1 đang thi công · 2 đã đổ · 3 đổ theo kế hoạch (khi kéo thanh tiến độ sang tương lai) */
-    function tinhTT(){ B.forEach(function(o){ var i, st = o.st, D = S.den; st[1] = 2;
-      for (i = 2; i <= o.n + 2; i++){ var d = duLieu(o, i);
+    function tinhTT(){ B.forEach(function(o){ var i, st = o.st, D = S.den; if (o.i0 === 1) st[1] = 2;
+      for (i = o.iS; i <= o.iN; i++){ var d = duLieu(o, i);
         if (!D) st[i] = d[0];
         else if (d[1] && d[1] <= D) st[i] = 2;
         else if (d[0] === 2 && !d[1] && D >= HOM) st[i] = 2;
         else if (D > HOM && d[0] !== 2 && d[2] && d[2] <= D) st[i] = 3;
         else st[i] = 0; }
-      if (D){ for (i = 2; i <= o.n + 2; i++) if (st[i] === 0){ if (st[i - 1] >= 2) st[i] = 1; break; } } }); }
+      if (D){ for (i = o.iS; i <= o.iN; i++) if (st[i] === 0){ if (i === o.i0 ? (duLieu(o, i)[0] === 1 && D >= HOM) : st[i - 1] >= 2) st[i] = 1; break; } }
+      var mg = o.b.ham && TT && TT.tho && TT.tho[o.id] && TT.tho[o.id].Mong;                              // zone hầm chưa đào đất/móng → còn là khối đất
+      o.chuaDao = !!(mg && st[0] === 0 && st[1] === 0 && !(mg[0] === 2 && (!D || !mg[1] || mg[1] <= D))); }); }
     function ttHT(o, i){ var g = TT && TT.ht && TT.ht[o.id] && TT.ht[o.id][S.nhom]; var v = g ? g[tenTang(o.b, i)] : 0; return v || 0; }
-    function tangMoi(o){ var m = 0, i; for (i = 2; i <= o.n + 2; i++) if (o.st[i] === 2) m = i; return m; }
+    function tangMoi(o){ var m = -1, i; for (i = o.iS; i <= o.iN; i++) if (o.st[i] === 2) m = i; return m; }
     function baoKhoi(){ if (!S.khoi) return CA; var r = [1e9, 1e9, -1e9, -1e9]; B.forEach(function(o){ if (an(o)) return; var b = o.b.bb; r[0] = Math.min(r[0], b[0]); r[1] = Math.min(r[1], b[1]); r[2] = Math.max(r[2], b[2]); r[3] = Math.max(r[3], b[3]); }); return r; }
     tinhTT();
 
@@ -144,13 +158,15 @@
       gl.uniform1f(uF, 0);
       var mo_ = [], i;
       B.forEach(function(o){ if (an(o)) return; buf(o.bufT); var moi = tangMoi(o);
-        for (i = 1; i <= o.n + 2; i++){ var t = o.st[i];
-          if (t === 0){ mo_.push([o, i]); continue; }
-          mang(o.pt[i], S.che === 'tho' ? (t === 1 ? MAU.dang : t === 3 ? MAU.kh : (i === moi && i > 1 ? MAU.moi : MAU.xong)) : MAU.nen); }
+        if (o.chuaDao) mang(o.dat, MAU.khu);
+        for (i = o.i0; i <= o.iN; i++){ var t = o.st[i];
+          if (t === 0){ if (!o.chuaDao) mo_.push([o, i]); continue; }
+          if (o.b.ham && i === 1 && t === 1 && S.che === 'tho'){ mang(o.cotHam, MAU.dang); mo_.push([o, -1]); continue; }
+          mang(o.pt[i], S.che === 'tho' ? (t === 1 ? MAU.dang : t === 3 ? MAU.kh : (i === moi ? MAU.moi : MAU.xong)) : MAU.nen); }
         if (S.che === 'ht'){ if (!o.bufW) dungTuong(o); buf(o.bufW);
-          for (i = 1; i <= o.n; i++){ var v = ttHT(o, i); if (v > 0) mang(o.tg[i], v >= 0.995 ? MAU.tXong : MAU.tDang); } } });
+          for (i = 1; i <= o.n; i++){ var v = o.b.ham ? 0 : ttHT(o, i); if (v > 0) mang(o.tg[i], v >= 0.995 ? MAU.tXong : MAU.tDang); } } });
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);      // tầng chưa làm: bóng mờ
-      var cu = null; mo_.forEach(function(x){ if (cu !== x[0]){ cu = x[0]; buf(cu.bufT); } mang(cu.pt[x[1]], MAU.chua); });
+      var cu = null; mo_.forEach(function(x){ if (cu !== x[0]){ cu = x[0]; buf(cu.bufT); } if (x[1] < 0) mang(cu.sanHam, MAU.dangMo); else mang(cu.pt[x[1]], MAU.chua); });
       gl.depthMask(true);
       veNhan(W / r, Hc / r);
     }
@@ -158,12 +174,12 @@
       return q <= 0 ? null : [(x / q + 1) / 2 * w, (1 - y / q) / 2 * h]; }
     function biChe(p){                                            // điểm p có bị khối nhà (phần đã có kết cấu) che khỏi mắt không
       var d = [p[0] - S.mat[0], p[1] - S.mat[1], p[2] - S.mat[2]], kq = false;
-      B.forEach(function(o){ if (kq || an(o)) return; var top = 1, i; for (i = 2; i <= o.n + 2; i++) if (o.st[i] > 0) top = i; var bb = o.b.bb, t = catHop(S.mat, d, [bb[0], bb[1], 0, bb[2], bb[3], o.z[top]]); if (t >= 0 && t < 0.995) kq = true; });
+      B.forEach(function(o){ if (kq || an(o)) return; var top = 1, i; for (i = Math.max(2, o.iS); i <= o.iN; i++) if (o.st[i] > 0) top = i; var bb = o.b.bb, t = catHop(S.mat, d, [bb[0], bb[1], 0, bb[2], bb[3], o.z[top]]); if (t >= 0 && t < 0.995) kq = true; });
       return kq; }
     function veNhan(w, h){ var s = '', bk = baoKhoi();
       function the(p, chu, kieu){ if (!p || p[0] < -30 || p[0] > w + 30 || p[1] < -20 || p[1] > h + 20) return; s += '<div style="position:absolute;left:' + p[0].toFixed(0) + 'px;top:' + p[1].toFixed(0) + 'px;' + kieu + '">' + chu + '</div>'; }
       B.forEach(function(o){ if (an(o)) return; var bb = o.b.bb;
-        the(chieu([(bb[0]+bb[2])/2, (bb[1]+bb[3])/2, o.z[o.n + 2] + 12], w, h), o.id, 'transform:translate(-50%,-100%);background:#fff;border:1px solid #C8102E;color:#C8102E;font:700 11px system-ui;padding:1px 6px;border-radius:9px;white-space:nowrap'); });
+        the(chieu([(bb[0]+bb[2])/2, (bb[1]+bb[3])/2, o.z[o.iN] + 12], w, h), o.b.ten || o.id, 'transform:translate(-50%,-100%);background:#fff;border:1px solid #C8102E;color:#C8102E;font:700 11px system-ui;padding:1px 6px;border-radius:9px;white-space:nowrap'); });
       if (HTg && S.haTang && !S.khoi) HTg.nha.forEach(function(n){ var hh = n.hop;
         the(chieu([(hh[0]+hh[2])/2, (hh[1]+hh[3])/2, n.cao + 10], w, h), n.ten, 'transform:translate(-50%,-100%);background:#374151;color:#fff;font:600 10px system-ui;padding:1px 5px;border-radius:4px;white-space:nowrap'); });
       if (TR && S.truc){                                                                                 // tên trục nằm ở đầu đường trục trên mặt bằng; bị nhà che thì ẩn
@@ -176,13 +192,13 @@
           the(chieu(p, w, h), t.ten, 'transform:translate(-50%,-50%);min-width:17px;height:17px;line-height:15px;text-align:center;background:#fff;border:1px solid #C8102E;color:#C8102E;font:600 9.5px system-ui;border-radius:9px;padding:0 2px;white-space:nowrap'); }); }
       if (S.tang || S.ngay){ var ds = [], gan = 1e9, xg = chieu([(bk[0] + bk[2]) / 2, (bk[1] + bk[3]) / 2, 0], w, h);   // thước tầng: cao độ và/hoặc ngày đổ BT
         if (S.khoi) B.forEach(function(o){ if (!an(o)) ds.push(o); });
-        else { var o1 = null; B.forEach(function(o){ var d = Math.hypot((o.b.bb[0]+o.b.bb[2])/2 - S.mat[0], (o.b.bb[1]+o.b.bb[3])/2 - S.mat[1]); if (d < gan){ gan = d; o1 = o; } }); if (o1) ds.push(o1); }
+        else { var o1 = null, nMax = 0; B.forEach(function(o){ nMax = Math.max(nMax, o.iN); }); B.forEach(function(o){ if (o.iN < nMax) return; var d = Math.hypot((o.b.bb[0]+o.b.bb[2])/2 - S.mat[0], (o.b.bb[1]+o.b.bb[3])/2 - S.mat[1]); if (d < gan){ gan = d; o1 = o; } }); if (o1) ds.push(o1); }
         ds.forEach(function(o){ var bb = o.b.bb, c4 = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], tot = null, xm = -1, ph = true;
           c4.forEach(function(c){ var p = chieu([c[0], c[1], o.z[o.n] / 2], w, h); if (!p) return; var lech = ds.length > 1 && xg ? Math.abs(p[0] - xg[0]) : p[0]; if (lech > xm){ xm = lech; tot = c; ph = ds.length > 1 && xg ? p[0] >= xg[0] : true; } });
           if (!tot) return; var truoc = -99, i;
-          for (i = 1; i <= o.n + 2; i++){ var pz = chieu([tot[0], tot[1], o.z[i]], w, h); if (!pz) continue; if (Math.abs(pz[1] - truoc) < 12 && i !== o.n + 2) continue; truoc = pz[1];
-            var d = duLieu(o, i), chu = '<b>' + tenHien(o.b, i) + '</b>' + (S.tang ? ' ' + soCD(o.z[i]) : '');
-            if (S.ngay && i > 1) chu += d[1] ? ' <span style="color:#15803D;font-weight:700">' + ngayNgan(d[1]) + '</span>' : d[2] ? ' <span style="color:#6B7280">KH ' + ngayNgan(d[2]) + '</span>' : '';
+          for (i = (M.ho && !o.b.ham) ? 0 : Math.min(1, o.i0); i <= o.iN; i++){ var zi = i === 0 ? -(M.ham || M.ho[4]) : o.z[i], pz = chieu([tot[0], tot[1], zi], w, h); if (!pz) continue; if (Math.abs(pz[1] - truoc) < 12 && i !== o.iN) continue; truoc = pz[1];
+            var d = i >= o.iS ? duLieu(o, i) : [0, '', ''], chu = '<b>' + (i === 1 && !o.b.ham ? 'T1' : tenHien(o.b, i)) + '</b>' + (S.tang ? ' ' + soCD(zi) : '');
+            if (S.ngay && i >= o.iS) chu += d[1] ? ' <span style="color:#15803D;font-weight:700">' + ngayNgan(d[1]) + '</span>' : d[2] ? ' <span style="color:#6B7280">KH ' + ngayNgan(d[2]) + '</span>' : '';
             if (ph) pz[0] = Math.min(pz[0], w - (S.tang && S.ngay ? 132 : 100)); else pz[0] = Math.max(pz[0], S.tang && S.ngay ? 132 : 100);
             the(pz, chu, (ph ? 'transform:translate(6px,-50%);border-left:2px solid #111827;' : 'transform:translate(calc(-100% - 6px),-50%);border-right:2px solid #111827;') + 'font:500 9.5px system-ui;color:#111827;background:rgba(255,255,255,.88);padding:0 4px;white-space:nowrap'); } }); }
       nhan.innerHTML = s; }
@@ -209,22 +225,22 @@
       var f = [S.tam[0] - S.mat[0], S.tam[1] - S.mat[1], S.tam[2] - S.mat[2]], l = Math.hypot(f[0], f[1], f[2]); f = [f[0]/l, f[1]/l, f[2]/l];
       var rt = [Math.cos(S.yaw), Math.sin(S.yaw), 0], up = [rt[1]*f[2] - rt[2]*f[1], rt[2]*f[0] - rt[0]*f[2], rt[0]*f[1] - rt[1]*f[0]];
       var ax = nx * tn * r.width / r.height, ay = ny * tn, d = [f[0] + rt[0]*ax + up[0]*ay, f[1] + rt[1]*ax + up[1]*ay, f[2] + rt[2]*ax + up[2]*ay], tot = null, gan = 1e9;
-      B.forEach(function(o){ if (an(o)) return; for (var i = 1; i <= o.n + 2; i++){ var t0 = catHop(S.mat, d, o.pt[i].hop);
-        if (t0 >= 0 && t0 < gan){ gan = t0; tot = {block:o.id, pk:o.b.pk, tang:tenTang(o.b, i), caoDo:soCD(o.z[i]), muc:o.st[i], tho:duLieu(o, i), ht:S.che === 'ht' && i <= o.n ? ttHT(o, i) : null, nhom:S.nhom}; } } });
+      B.forEach(function(o){ if (an(o)) return; for (var i = o.i0; i <= o.iN; i++){ var t0 = catHop(S.mat, d, o.pt[i].hop);
+        if (t0 >= 0 && t0 < gan){ gan = t0; tot = {block:o.id, ten:o.b.ten || '', ham:!!o.b.ham, chuaDao:!!o.chuaDao, mong:o.b.ham && TT && TT.tho && TT.tho[o.id] ? TT.tho[o.id].Mong || null : null, pk:o.b.pk, tang:tenTang(o.b, i), caoDo:soCD(o.z[i]), muc:o.st[i], tho:duLieu(o, i), ht:S.che === 'ht' && i <= o.n ? ttHT(o, i) : null, nhom:S.nhom}; } } });
       if (tc.khiChon) tc.khiChon(tot);
     }
     var ro = window.ResizeObserver ? new ResizeObserver(yeuCau) : null; if (ro) ro.observe(khung); else window.addEventListener('resize', yeuCau);
     S.ban = false; yeuCau();
     return {
       che: function(c, nhom){ S.che = c; S.nhom = nhom || null; yeuCau(); },
-      khoi: function(ids){ S.khoi = ids && ids.length ? [].concat(ids) : null; var bk = baoKhoi(), zc = 200, xa = 2500;
+      khoi: function(ids){ S.khoi = ids && ids.length ? [].concat(ids) : null; var bk = baoKhoi(), zc = S.tam0[2], xa = S.xa0;
         if (S.khoi){ var zm = 0; B.forEach(function(o){ if (!an(o)) zm = Math.max(zm, o.z[o.n]); }); zc = zm / 2; xa = Math.max(1500, (bk[2] - bk[0]) * 1.75); }
         S.tam = [(bk[0] + bk[2]) / 2, (bk[1] + bk[3]) / 2, zc]; S.xa = xa; yeuCau(); },
       datTT: function(t){ TT = t; tinhTT(); yeuCau(); },
       hien: function(o){ ['truc', 'tang', 'ngay', 'haTang'].forEach(function(k){ if (o && o[k] != null) S[k] = !!o[k]; }); yeuCau(); },
       denNgay: function(d){ S.den = d || null; tinhTT(); yeuCau(); },
       tuDo: function(b){ S.tuDo = !!b; cv.style.touchAction = b ? 'none' : 'pan-y'; yeuCau(); },
-      mien: function(){ var a = '9', b = ''; B.forEach(function(o){ for (var i = 2; i <= o.n + 2; i++){ var d = duLieu(o, i); [d[1], d[2]].forEach(function(x){ if (x){ if (x < a) a = x; if (x > b) b = x; } }); } }); return a === '9' ? null : {tu:a, den:b, homNay:HOM}; },
+      mien: function(){ var a = '9', b = ''; B.forEach(function(o){ for (var i = o.iS; i <= o.iN; i++){ var d = duLieu(o, i); [d[1], d[2]].forEach(function(x){ if (x){ if (x < a) a = x; if (x > b) b = x; } }); } }); return a === '9' ? null : {tu:a, den:b, homNay:HOM}; },
       goc: function(yaw, pitch, xa){ S.yaw = yaw; S.pitch = pitch; if (xa) S.xa = xa; yeuCau(); },
       veLai: yeuCau,
       huy: function(){ if (ro) ro.disconnect(); khung.innerHTML = ''; }
