@@ -1,6 +1,6 @@
 /* MÔ HÌNH 3D TIẾN ĐỘ — app BÁO CÁO CÔNG VIỆC BCH (LICOGI13FC)
    WebGL thuần, không dùng thư viện ngoài. Chỉ tải khi dự án có mô hình (mh3d/<MA_DA>.json).
-   MH3D.mo(khung, moHinh, tinhTrang, {khiChon, homNay}) → {che(mode, nhom), khoi([id…]), datTT(tt), hien({truc,tang,ngay,haTang}), denNgay('yyyy-mm-dd'|null), tuDo(bool), mien(), goc(), thongKe(), huy()}
+   MH3D.mo(khung, moHinh, tinhTrang, {khiChon, homNay}) → {che(mode, nhom), khoi([id…]), datTT(tt), datMEP(map), hien({truc,tang,ngay,haTang}), denNgay('yyyy-mm-dd'|null), tuDo(bool), mien(), goc(), thongKe(), huy()}
    moHinh  : {hTang, hTum, cao?:[cao độ sàn từng tầng, dm], blocks:[{id, ten?, pk, n, bb, cols, walls, core, ham?:sâu hầm, vach?, tu?, den?}], ho?:[x1,y1,x2,y2,sâu], lap?:[[x1,y1,x2,y2]], nen?, nhin?, truc:{x:[[tên,x]], y:[[tên,y,a,b]]},
               haTang:{khu, duong, via, rao, cong, nha, net}}                                   (đơn vị dm)
    tinhTrang: {tho:{<block>:{<tầng>:[mức 0|1|2, ngày xong, ngày KH]}}, ht:{<block>:{<nhóm>:{<tầng>: tỷ lệ 0..1}}}}  — tầng: 1…n, 'Tum', 'Mai'; khối tầng hầm (ham): 'Mong' (đào đất + móng), 'Ham' (nền hầm), '1' (cột vách hầm + sàn ±0.00) */
@@ -50,6 +50,8 @@
     gl.linkProgram(pg); gl.useProgram(pg);
     var uM = gl.getUniformLocation(pg, 'm'), uC = gl.getUniformLocation(pg, 'c'), uF = gl.getUniformLocation(pg, 'f'), uK = gl.getUniformLocation(pg, 'k'), aP = gl.getAttribLocation(pg, 'p'); gl.enableVertexAttribArray(aP);
 
+    var MEPTT = {}, MEPM = {1:[0.96,0.62,0.10,1], 2:[0.18,0.62,0.36,1], 4:[0.56,0.82,0.62,1], 5:[0.25,0.55,0.92,1]};
+    function mepCua(o, i){ var b = MEPTT[o.id]; return b ? b[String(i)] || null : null; }
     var CHUA = M.moChua ? [MAU.chua[0], MAU.chua[1], MAU.chua[2], M.moChua] : MAU.chua;       // độ đậm bóng mờ phần chưa làm
     var H = M.hTang, HT = M.hTum || H, DS = 2;                  // DS: dày sàn (dm)
     var B = M.blocks.map(function(b){ var z = [0, 0], i; for (i = 2; i <= b.n + 1; i++) z[i] = (M.cao && M.cao[i - 1] != null) ? M.cao[i - 1] : (i - 1) * H; z[b.n + 2] = z[b.n + 1] + HT; if (b.ham) z[0] = -b.ham;
@@ -148,6 +150,7 @@
 
     function ve(boNhan){
       S.ban = false;
+      var ad = 0.5 + 0.5 * Math.sin((S.pha || 0) * 6.2832), DO = [0.80 + 0.20 * ad, 0.10 + 0.62 * ad, 0.12 + 0.55 * ad, 1];      // ME chậm bàn giao: nhấp nháy đỏ ↔ hồng sáng
       var ap = 0.5 + 0.5 * Math.sin((S.pha || 0) * 6.2832), DANG = [MAU.dang[0] + (1 - MAU.dang[0]) * ap * 0.9, MAU.dang[1] + (0.95 - MAU.dang[1]) * ap * 0.9, MAU.dang[2] + (0.45 - MAU.dang[2]) * ap * 0.9, 1];   // tầng đang thi công: nhấp nháy cam ↔ vàng sáng
       var r = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * r), Hc = Math.round(cv.clientHeight * r);
       if (!W || !Hc) return;
@@ -170,9 +173,11 @@
         for (i = o.i0; i <= o.iN; i++){ var t = o.st[i];
           if (t === 0){ if (!o.chuaDao) mo_.push([o, i]); continue; }
           if (o.b.ham && i === 1 && t === 1 && S.che === 'tho'){ mang(o.cotHam, DANG); mo_.push([o, -1]); continue; }
-          mang(o.pt[i], S.che === 'tho' ? (t === 1 ? DANG : t === 3 ? MAU.kh : (i === moi ? MAU.moi : MAU.xong)) : MAU.nen); }
+          mang(o.pt[i], S.che === 'tho' ? (t === 1 ? DANG : t === 3 ? MAU.kh : (i === moi ? MAU.moi : MAU.xong)) : (S.che === 'mep' && i >= 2 && (mepCua(o, i - 1) || [])[0] === 3 ? DO : MAU.nen)); }
         if (S.che === 'ht'){ if (!o.bufW) dungTuong(o); buf(o.bufW);
-          for (i = 1; i <= o.n; i++){ var v = o.b.ham ? 0 : ttHT(o, i); if (v > 0) mang(o.tg[i], v >= 0.995 ? MAU.tXong : MAU.tDang); } } });
+          for (i = 1; i <= o.n; i++){ var v = o.b.ham ? 0 : ttHT(o, i); if (v > 0) mang(o.tg[i], v >= 0.995 ? MAU.tXong : MAU.tDang); } }
+        if (S.che === 'mep' && !o.b.ham){ if (!o.bufW) dungTuong(o); buf(o.bufW);                          // bàn giao XD ↔ ME: tô tường từng tầng theo tình trạng
+          for (i = 1; i <= o.n; i++){ var cm = mepCua(o, i); if (cm && o.tg[i] && o.tg[i].n) mang(o.tg[i], cm[0] === 3 ? DO : (MEPM[cm[0]] || MAU.nen)); } } });
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);      // tầng chưa làm: bóng mờ
       var cu = null; mo_.forEach(function(x){ if (cu !== x[0]){ cu = x[0]; buf(cu.bufT); } if (x[1] < 0) mang(cu.sanHam, MAU.dangMo); else mang(cu.pt[x[1]], CHUA); });
       gl.depthMask(true);
@@ -193,6 +198,10 @@
         for (i = o.iS; i <= o.iN; i++) if (o.st[i] === 1){ var d = duLieu(o, i), moc = S.den || HOM, tre = d[2] && d[2] < moc;
           the(chieu([(bb[0]+bb[2])/2, (bb[1]+bb[3])/2, o.z[i] + 4], w, h), '<b>' + tenHien(o.b, i) + '</b> · ' + (d[2] ? 'KH đổ ' + ngayNgan(d[2]) + (tre ? ' · TRỄ' : '') : 'đang thi công'),
             'transform:translate(-50%,-50%);animation:mh3dNhay 1.1s ease-in-out infinite alternate;background:' + (tre ? '#FEE2E2' : '#FFF4B8') + ';border:1.5px solid ' + (tre ? '#DC2626' : '#ED7321') + ';color:' + (tre ? '#B91C1C' : '#9A3412') + ';font:600 10.5px system-ui;padding:1px 6px;border-radius:6px;white-space:nowrap'); break; } });
+      if (S.che === 'mep') B.forEach(function(o){ if (an(o) || o.b.khongNhan || o.b.ham) return; var bb = o.b.bb, i, xau = 0, tg = 0, soT = 0;   // block có tầng ME chậm: thẻ đỏ nhấp nháy ở tầng chậm nhất
+        for (i = 1; i <= o.n; i++){ var cm = mepCua(o, i); if (cm && cm[0] === 3){ soT++; if ((cm[1] || 0) >= xau){ xau = cm[1] || 0; tg = i; } } }
+        if (tg) the(chieu([(bb[0]+bb[2])/2, (bb[1]+bb[3])/2, (o.z[tg] + o.z[tg + 1]) / 2], w, h), '<b>T' + tg + '</b> · ME chậm ' + xau + ' ngày' + (soT > 1 ? ' (+' + (soT - 1) + ' tầng)' : ''),
+          'transform:translate(-50%,-50%);animation:mh3dDo 1.1s ease-in-out infinite alternate;background:#FEE2E2;border:1.5px solid #DC2626;color:#B91C1C;font:600 10.5px system-ui;padding:1px 6px;border-radius:6px;white-space:nowrap'); });
       sDang = s; s = sGiu;                                        // thẻ 'đang thi công' vẽ sau cùng để nằm trên các nhãn khác
       if (HTg && S.haTang && !S.khoi) HTg.nha.forEach(function(n){ var hh = n.hop;
         the(chieu([(hh[0]+hh[2])/2, (hh[1]+hh[3])/2, n.cao + 10], w, h), n.ten, 'transform:translate(-50%,-100%);background:#374151;color:#fff;font:600 10px system-ui;padding:1px 5px;border-radius:4px;white-space:nowrap'); });
@@ -219,9 +228,10 @@
     function yeuCau(){ if (!S.ban){ S.ban = true; requestAnimationFrame(function(){ ve(); }); } }
     /* nhịp nhấp nháy: chỉ chạy khi có tầng đang thi công, đang xem phần thô, khung đang nằm trong màn hình và trang đang mở (~12 hình/giây) */
     if (!document.getElementById('mh3d-css')){ var css = document.createElement('style'); css.id = 'mh3d-css';
-      css.textContent = '@keyframes mh3dNhay{from{box-shadow:0 0 0 0 rgba(237,115,33,.0);filter:brightness(1)}to{box-shadow:0 0 9px 3px rgba(237,115,33,.75);filter:brightness(1.12)}}'; document.head.appendChild(css); }
+      css.textContent = '@keyframes mh3dDo{from{box-shadow:0 0 0 0 rgba(220,38,38,0);filter:brightness(1)}to{box-shadow:0 0 10px 4px rgba(220,38,38,.8);filter:brightness(1.1)}}@keyframes mh3dNhay{from{box-shadow:0 0 0 0 rgba(237,115,33,.0);filter:brightness(1)}to{box-shadow:0 0 9px 3px rgba(237,115,33,.75);filter:brightness(1.12)}}'; document.head.appendChild(css); }
     var song = true, trongMan = true, io = window.IntersectionObserver ? new IntersectionObserver(function(e){ trongMan = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(khung);
-    function coDang(){ if (S.che !== 'tho') return false; for (var a = 0; a < B.length; a++){ var o = B[a]; if (an(o)) continue; for (var i = o.iS; i <= o.iN; i++) if (o.st[i] === 1) return true; } return false; }
+    function coDang(){ if (S.che === 'mep'){ for (var b2 = 0; b2 < B.length; b2++){ var o2 = B[b2]; if (an(o2) || o2.b.ham) continue; for (var j = 1; j <= o2.n; j++){ var c2 = mepCua(o2, j); if (c2 && c2[0] === 3) return true; } } return false; }
+      if (S.che !== 'tho') return false; for (var a = 0; a < B.length; a++){ var o = B[a]; if (an(o)) continue; for (var i = o.iS; i <= o.iN; i++) if (o.st[i] === 1) return true; } return false; }
     (function nhip(){ if (!song) return; if (trongMan && !document.hidden && !S.ban && coDang()){ S.pha = (Date.now() % 1100) / 1100; ve(true); } setTimeout(nhip, 85); })();
 
     /* thao tác. Chế độ gọn (trong Trang chủ): kéo ngang để xoay, vuốt dọc vẫn cuộn trang. Chế độ tự do (toàn màn hình): 1 ngón xoay · 2 ngón phóng to + kéo */
@@ -246,7 +256,7 @@
       var rt = [Math.cos(S.yaw), Math.sin(S.yaw), 0], up = [rt[1]*f[2] - rt[2]*f[1], rt[2]*f[0] - rt[0]*f[2], rt[0]*f[1] - rt[1]*f[0]];
       var ax = nx * tn * r.width / r.height, ay = ny * tn, d = [f[0] + rt[0]*ax + up[0]*ay, f[1] + rt[1]*ax + up[1]*ay, f[2] + rt[2]*ax + up[2]*ay], tot = null, gan = 1e9;
       B.forEach(function(o){ if (an(o)) return; for (var i = o.i0; i <= o.iN; i++){ var t0 = catHop(S.mat, d, o.pt[i].hop);
-        if (t0 >= 0 && t0 < gan){ gan = t0; tot = {block:o.id, ten:o.b.ten || '', ham:!!o.b.ham, chuaDao:!!o.chuaDao, mong:o.b.ham && TT && TT.tho && TT.tho[o.id] ? TT.tho[o.id].Mong || null : null, pk:o.b.pk, tang:tenTang(o.b, i), caoDo:soCD(o.z[i]), muc:o.st[i], tho:duLieu(o, i), ht:S.che === 'ht' && i <= o.n ? ttHT(o, i) : null, nhom:S.nhom}; } } });
+        if (t0 >= 0 && t0 < gan){ gan = t0; tot = {block:o.id, soTang:o.n, mep:i <= o.n ? mepCua(o, i) : null, ten:o.b.ten || '', ham:!!o.b.ham, chuaDao:!!o.chuaDao, mong:o.b.ham && TT && TT.tho && TT.tho[o.id] ? TT.tho[o.id].Mong || null : null, pk:o.b.pk, tang:tenTang(o.b, i), caoDo:soCD(o.z[i]), muc:o.st[i], tho:duLieu(o, i), ht:S.che === 'ht' && i <= o.n ? ttHT(o, i) : null, nhom:S.nhom}; } } });
       if (tc.khiChon) tc.khiChon(tot);
     }
     var ro = window.ResizeObserver ? new ResizeObserver(yeuCau) : null; if (ro) ro.observe(khung); else window.addEventListener('resize', yeuCau);
@@ -257,6 +267,7 @@
         if (S.khoi){ var zm = 0; B.forEach(function(o){ if (!an(o)) zm = Math.max(zm, o.z[o.n]); }); zc = zm / 2; xa = Math.max(1500, (bk[2] - bk[0]) * 1.75); }
         S.tam = [(bk[0] + bk[2]) / 2, (bk[1] + bk[3]) / 2, zc]; S.xa = xa; yeuCau(); },
       datTT: function(t){ TT = t; tinhTT(); yeuCau(); },
+      datMEP: function(m){ MEPTT = m || {}; yeuCau(); },          // {<block>:{<tầng>:[mã 1 ME đang giữ · 2 đã trả đủ · 3 CHẬM · 4 xong mốc 1 · 5 xây xong chờ giao, số ngày chậm]}}
       hien: function(o){ ['truc', 'tang', 'ngay', 'haTang'].forEach(function(k){ if (o && o[k] != null) S[k] = !!o[k]; }); yeuCau(); },
       denNgay: function(d){ S.den = d || null; tinhTT(); yeuCau(); },
       tuDo: function(b){ S.tuDo = !!b; cv.style.touchAction = b ? 'none' : 'pan-y'; yeuCau(); },

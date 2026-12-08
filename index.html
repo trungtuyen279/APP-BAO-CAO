@@ -80,6 +80,12 @@ main{flex:1;overflow-y:auto;padding:13px 13px 128px}
 .bd-t{display:flex;height:10px;border-radius:5px;background:#E3E8EF;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 2px rgba(15,23,42,.22)}.bd-t i{display:block;height:100%;background-image:linear-gradient(180deg,rgba(255,255,255,.50),rgba(255,255,255,.08) 50%,rgba(0,0,0,.14));box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}.bd-t i:last-child{border-radius:0 5px 5px 0}
 .bd-r.tong{padding-bottom:9px;border-bottom:1px dashed var(--line);margin-bottom:9px}.bd-r.tong .bd-l{font-size:13px}.bd-r.tong .bd-l span{color:#1D5FD0;font-weight:700}.bd-r.tong .bd-l b{font-size:15px;color:#1D5FD0}.bd-r.tong .bd-t{height:14px;border-radius:7px}.bd-r.tong .bd-t i:last-child{border-radius:0 7px 7px 0}
 .bd-c{font-size:10.5px;color:#6B7280;margin:-2px 0 7px}.mh.mh-toan .mh-bd{max-height:26vh;overflow-y:auto}
+.mh-seg button.canh span{color:#DC2626;font-weight:800;animation:mhCanh 1s ease-in-out infinite alternate}.mh-seg button.canh.on span{color:#FFE08A}@keyframes mhCanh{from{opacity:1}to{opacity:.25}}
+.mep-dem{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.mep-dem span{font-size:11px;padding:2px 8px;border-radius:10px;background:#F3F4F6;color:#374151;border-left:4px solid #9CA3AF}.mep-dem .c1{border-color:#F59E1A}.mep-dem .c2{border-color:#2E9E5C}.mep-dem .c3{border-color:#DC2626;background:#FEE2E2;color:#B91C1C}.mep-dem .c4{border-color:#8FD19E}.mep-dem .c5{border-color:#3F8CEB}
+.mep-cham{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:#7F1D1D;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:6px 9px;margin-bottom:5px}.mep-cham span{margin-left:auto;font-weight:800;color:#DC2626;animation:mhCanh 1s ease-in-out infinite alternate}
+.mep-g{margin-top:8px}.mep-r{display:flex;align-items:center;gap:2px;margin-bottom:3px}.mep-b{flex:0 0 36px;font:700 11px inherit;color:#111827}.mep-r i{flex:1;height:19px;border-radius:3px;background:#EEF0F3;font-style:normal}.mep-r i.k{background:none}.mep-r.so i{background:none;height:auto;font:500 8.5px inherit;color:#6B7280;text-align:center}.mep-r.so .mep-b{font-weight:500;font-size:9.5px;color:#6B7280}
+.mep-r i.c1{background:#F59E1A}.mep-r i.c2{background:#2E9E5C}.mep-r i.c4{background:#8FD19E}.mep-r i.c5{background:#3F8CEB}.mep-r i.c3{background:#DC2626;animation:mhCanh 1s ease-in-out infinite alternate}
+.mep-f h6{margin:14px 0 2px;font-size:13px;color:#111827}.mep-f h6 small{font-weight:400;color:#6B7280;font-size:11px}.mep-f h6 em{float:right;font-style:normal;font-size:11.5px;color:#92400E}.mep-f h6 em.ok{color:#15803D}.mep-f h6 em.tre{color:#DC2626;font-weight:800}.mep-f .ba{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.mep-f .ba>div,.mep-f .hai>div{min-width:0}.mep-f .ba>div:last-child{grid-column:1 / 3}.mep-f .ba input,.mep-f .hai input{width:100%;min-width:0;box-sizing:border-box;font-size:13px}.mep-f{max-height:88vh;overflow-y:auto}.mep-f label{font-size:11px}.mep-goi{margin-top:8px;font-size:12.5px;color:#1E3A8A;background:#DBEAFE;border-radius:8px;padding:7px 9px}
 .mh-kh{height:330px;background:#F6F7F9;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .mh-keo{margin-top:8px}.mh-keo-t{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#374151;min-height:24px}.mh-keo-t button{border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:12px;padding:2px 9px;font:600 11px inherit}
 .mh-keo-t button{border-color:#1D5FD0 !important;color:#1D5FD0 !important}
@@ -1083,7 +1089,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.29';
+const APP_VERSION = '3.19.30';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -1405,6 +1411,7 @@ function applyData(d){
   if (d.quyenTT !== undefined) S.quyenTT = !!d.quyenTT;   // 3.10.0: được xem tab Thanh toán CĐT
   if (d.quyenSuaDM !== undefined) S.quyenSuaDM = !!d.quyenSuaDM;
   if (d.chuKySan) S.chuKySan = d.chuKySan;
+  if (d.mep) S.mep = d.mep; if (d.mepCfg) S.mepCfg = d.mepCfg;   // 3.19.30: bàn giao mặt bằng XD ↔ ME
   if (d.mh3d) S.mh3d = d.mh3d;   // 3.19.23: tình trạng từng block/tầng cho mô hình 3D
   if (d.klNhom) S.klNhom = d.klNhom;   // 3.19.17: % KL theo nhóm việc từng block (Tổng quan)
   if (d.tangBlock) S.tangBlock = d.tangBlock; if (d.catNoc) S.catNoc = d.catNoc;   // 3.19.16: số sàn còn lại từng block + mốc cất nóc                          // 3.19.14: ngày/sàn theo phân khu   // 3.10.5: được sửa đầu việc ở màn Tiến độ
@@ -1559,10 +1566,10 @@ function mhCongNgay(s, n){ const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.
 function mhSoNgay(a, b){ return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000); }
 function mhGan(maDA){
   const cho = $('mh-cho'); if (!cho) return;
-  if (MH.el && MH.da === maDA){ cho.appendChild(MH.el); if (MH.mh){ MH.mh.datTT(S.mh3d[maDA]); mhMien(); } return; }
+  if (MH.el && MH.da === maDA){ cho.appendChild(MH.el); if (MH.mh){ MH.mh.datTT(S.mh3d[maDA]); mhMepDat(); mhMien(); } return; }
   if (MH.mh){ try { MH.mh.huy(); } catch(e){} } MH.mh = null; MH.da = maDA; MH.che = 'tho'; MH.khoi = null; MH.M = null;
   const el = MH.el = document.createElement('div'); el.className = 'mh';
-  el.innerHTML = `<div class="mh-r"><div class="mh-seg"><button data-c="tho" class="on">Phần thô</button><button data-c="ht">Hoàn thiện</button></div>
+  el.innerHTML = `<div class="mh-r"><div class="mh-seg"><button data-c="tho" class="on">Phần thô</button><button data-c="ht">Hoàn thiện</button>${MH_MEP[maDA] ? '<button data-c="mep">MEP</button>' : ''}</div>
       <select class="mh-nhom" style="display:none"></select><button class="mh-dong" onclick="mhToan(false)">✕ Đóng</button></div>
     <div class="mh-chip"></div>
     <div class="mh-bat"><button data-b="truc" class="on">Trục</button><button data-b="tang" class="on">Cao độ</button><button data-b="ngay">Ngày đổ BT</button><button data-b="haTang" class="on">Hạ tầng</button></div>
@@ -1582,7 +1589,7 @@ function mhGan(maDA){
       const cs = el.querySelector('.mh-chip'); [{pk:'Cả công trình', ids:null}].concat(toa).forEach((t, k) => { const b = document.createElement('button'); b.textContent = t.pk; if (!k) b.className = 'on';
         b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.className = ''); b.className = 'on'; MH.khoi = t.ids ? t : null; MH.mh.khoi(t.ids); mhBD(); }; cs.appendChild(b); });
       const nh = (S.mh3d[maDA] || {}).nhom || []; el.querySelector('.mh-nhom').innerHTML = nh.map(n => `<option value="${n[0]}">${escK(n[1])}</option>`).join('');
-      mhMien(); mhChu(); mhBD(); })
+      mhMepDat(); mhMien(); mhChu(); mhBD(); })
     .catch(e => { const kh = el.querySelector('.mh-kh'); if (kh) kh.innerHTML = '<div class="empty">Chưa tải được mô hình 3D' + (navigator.onLine ? ' (' + escK(e.message) + ')' : ' — cần có mạng lần đầu') + '.</div>'; });
 }
 function mhMien(){ const el = MH.el, r = MH.mh && MH.mh.mien(), k = el && el.querySelector('.mh-keo'); if (!k) return; if (!r){ k.style.display = 'none'; return; }
@@ -1593,13 +1600,14 @@ function mhKeo(){ const el = MH.el, inp = el.querySelector('.mh-keo input'), d =
   el.querySelector('.mh-keo-n').innerHTML = hn ? 'Tiến độ đến <b>hôm nay ' + mhNgay(d) + '</b>' : d < MH.homNay ? 'Tiến độ tại ngày <b>' + mhNgay(d) + '</b>' : 'Dự kiến đến <b>' + mhNgay(d) + '</b> · theo ngày đổ kế hoạch';
   el.querySelector('.mh-keo button').style.visibility = hn ? 'hidden' : 'visible'; mhBD(); }
 function mhHomNay(){ const inp = MH.el.querySelector('.mh-keo input'); inp.value = mhSoNgay(MH.tu, MH.homNay); mhKeo(); }
-function mhChe(c){ const el = MH.el; MH.che = c; el.querySelectorAll('.mh-seg button').forEach(b => b.className = b.dataset.c === c ? 'on' : '');
+function mhChe(c){ const el = MH.el; MH.che = c; el.querySelectorAll('.mh-seg button').forEach(b => b.classList.toggle('on', b.dataset.c === c));
   const s = el.querySelector('.mh-nhom'); s.style.display = c === 'ht' && s.options.length ? '' : 'none'; el.querySelector('.mh-keo').style.display = c === 'tho' && MH.tu ? '' : 'none';
-  if (c === 'ht' && MH.den){ MH.den = null; if (MH.mh) MH.mh.denNgay(null); mhHomNay(); }
+  if (c !== 'tho' && MH.den){ MH.den = null; if (MH.mh) MH.mh.denNgay(null); mhHomNay(); }
   if (MH.mh) MH.mh.che(c, s.value); mhChu(); mhBD(); }
 /* 3.19.25: biểu đồ ngang % hoàn thành dưới mô hình — cả công trình: tổng + từng toà; chọn 1 toà: tổng toà + từng block.
    Phần thô = số sàn đã đổ BT / tổng số sàn (theo ngày đang kéo); Hoàn thiện = khối lượng đã làm / hợp đồng của nhóm việc đang chọn (S.klNhom). */
 function mhBD(){ const el = MH.el, o = el && el.querySelector('.mh-bd'); if (!o) return; if (!MH.mh || !MH.M){ o.innerHTML = ''; return; }
+  if (MH.che === 'mep'){ mhBDMep(o); return; }
   const kh = MH.khoi, bl = MH.M.blocks.filter(b => !b.khongNhan && (!kh || kh.ids.indexOf(b.id) > -1)), tho = MH.che === 'tho';
   const so = v => (+v).toLocaleString('vi-VN', {maximumFractionDigits: v >= 100 ? 0 : 1}), pc = (a, t) => t > 0 ? Math.min(100, a / t * 100) : 0;
   const cb = s => khongDau(s).toUpperCase().replace(/BLOCK|\s+/g, '');
@@ -1618,10 +1626,13 @@ function mhBD(){ const el = MH.el, o = el && el.querySelector('.mh-bd'); if (!o)
   T.ten = kh ? kh.pk : 'Cả công trình';
   o.innerHTML = `<div class="bd-h"><b>${escK(tieuDe)}</b><small>${tho ? 'số sàn đã đổ / tổng số sàn' : 'khối lượng đã làm / hợp đồng'}</small></div>` + dong(T, true) + (nhom.length > 1 ? nhom.map(r => dong(r, false)).join('') : '') +
     (!tho && thieu ? `<div class="bd-c">${thieu === bl.length ? 'Nhóm việc này chưa có khối lượng hợp đồng ở phần đang xem.' : thieu + ' block chưa có khối lượng hợp đồng của nhóm việc này.'}</div>` : ''); }
-function mhChu(){ const o = MH.el.querySelector('.mh-chu'); o.innerHTML = MH.che === 'tho'
+function mhChu(){ const o = MH.el.querySelector('.mh-chu'); o.innerHTML = MH.che === 'mep'
+  ? '<span><i style="background:#DC2626"></i>ME chậm bàn giao (nhấp nháy đỏ)</span><span><i style="background:#F59E1A"></i>ME đang giữ</span><span><i style="background:#3F8CEB"></i>Xây xong, chờ giao ME</span><span><i style="background:#8FD19E"></i>Xong mốc 1</span><span><i style="background:#2E9E5C"></i>Trả đủ 2 mốc</span>'
+  : MH.che === 'tho'
   ? '<span><i style="background:#8F9CAD"></i>Đã đổ BT</span><span><i style="background:#F5C21F"></i>Sàn đổ gần nhất</span><span><i style="background:#ED7321;animation:mh3dNhay 1.1s ease-in-out infinite alternate"></i>Đang thi công (nhấp nháy · kèm ngày KH đổ)</span><span><i style="background:#7DB0E6"></i>Theo kế hoạch</span><span><i style="background:#E5E8EC;border:1px dashed #9CA3AF"></i>Chưa làm</span>'
   : '<span><i style="background:#2E9E5C"></i>Xong</span><span><i style="background:#F59E1A"></i>Đang làm</span><span><i style="background:#CCD1D9"></i>Kết cấu đã có</span><span>Tầng chưa làm: không hiện tường</span>'; }
 function mhChon(c){ const t = MH.el.querySelector('.mh-tin'); if (!c){ t.innerHTML = 'Chạm vào một tầng để xem tình trạng.'; return; }
+  if (MH.che === 'mep'){ if (!c.ham && /^\d+$/.test(c.tang) && +c.tang <= c.soTang) mhMepMo(c.block, c.tang); return; }
   const ten = c.ham ? (c.tang === 'Ham' ? 'Nền tầng hầm' : 'Cột, vách hầm + sàn cos ±0.00') : c.tang === 'Tum' ? 'Sàn mái (R1FL)' : c.tang === 'Mai' ? 'Mái tum (PHRF)' : 'Tầng ' + c.tang, s = c.tho;
   const mg = c.ham && c.mong ? '<br>Đào đất + móng: <b>' + (c.mong[0] === 2 ? 'đã xong' : c.mong[0] === 1 ? 'đang thi công' : 'chưa xong') + '</b>' : '';
   const tho = c.tang === '1' && !c.ham ? 'Sàn tầng 1: đã xong' : s[0] === 2 ? 'Đã đổ bê tông sàn' + (s[1] ? ' ngày <b>' + mhNgay(s[1]) + '</b>' : '') + (s[2] ? ' <small>(kế hoạch ' + mhNgay(s[2]) + ')</small>' : '')
@@ -1631,6 +1642,70 @@ function mhChon(c){ const t = MH.el.querySelector('.mh-tin'); if (!c){ t.innerHT
   t.innerHTML = '<b style="color:var(--brand)">' + escK(c.ten || 'Block ' + c.block) + ' · ' + ten + '</b> <small>' + escK(c.pk) + ' · cao độ ' + c.caoDo + ' m</small><br>' + tho + mg + ht; }
 function mhToan(bat){ if (!MH.el) return; if (bat == null) bat = !MH.el.classList.contains('mh-toan'); MH.el.classList.toggle('mh-toan', bat); document.body.classList.toggle('mh-khoa', bat);
   if (MH.mh){ MH.mh.tuDo(bat); MH.mh.veLai(); } }
+
+/* ---------- 3.19.30: BÀN GIAO MẶT BẰNG XD ↔ ME (cơ điện) theo block/tầng — nút "MEP" trên thẻ mô phỏng 3D ----------
+   Mốc 1 TƯỜNG: XD xây xong → giao ME → ME trả (có hạn) → XD trát.  Mốc 2 TRẦN: ME bàn giao cho XD theo tiến độ (hành lang; riêng Block W thêm căn hộ).
+   Dữ liệu: S.mep[maDA] = [[block, tầng, mốc, hạng mục, ngày giao, hạn trả, ngày trả, ghi chú]] (bootstrap / mepLuu). Mã tầng: 1 ME đang giữ · 2 đã trả đủ · 3 CHẬM · 4 xong mốc 1 · 5 xây xong chờ giao. */
+const MH_MEP = {'KTX-WNC':1};
+function mepHM(block){ return /^W$/i.test(block) ? ['HL', 'CH'] : ['HL']; }
+function mepTinh(maDA){
+  const hn = homNayISO(), ds = (S.mep || {})[maDA] || [], T = {};
+  const lay = (b, t) => T[b + '|' + t] = T[b + '|' + t] || {block:b, tang:String(t), m1:null, m2:{}};
+  ds.forEach(r => { const o = lay(r[0], r[1]); if (r[2] === 1) o.m1 = r; else o.m2[r[3] || 'HL'] = r; });
+  const xay = ((S.mh3d || {})[maDA] || {}).ht || {};
+  Object.keys(xay).forEach(b => { const x = xay[b].XAY || {}; Object.keys(x).forEach(t => { if (x[t] >= 0.995 && /^\d+$/.test(t)) lay(b, t).xay = 1; }); });
+  const map = {}, cham = [], tre = r => r && r[5] && !r[6] && r[5] < hn ? mhSoNgay(r[5], hn) : 0;
+  Object.values(T).forEach(o => { let nc = 0; const them = (r, moc, hm) => { const n = tre(r); if (n){ nc = Math.max(nc, n); cham.push({block:o.block, tang:o.tang, moc:moc, hm:hm, han:r[5], ngay:n}); } };
+    them(o.m1, 1, ''); mepHM(o.block).forEach(h => them(o.m2[h], 2, h));
+    const m1 = o.m1, du2 = mepHM(o.block).every(h => o.m2[h] && o.m2[h][6]);
+    const c = nc ? 3 : (m1 && m1[4] && !m1[6]) ? 1 : (m1 && m1[6]) ? (du2 ? 2 : 4) : o.xay ? 5 : 0;
+    if (c) (map[o.block] = map[o.block] || {})[o.tang] = [c, nc]; });
+  cham.sort((a, b) => b.ngay - a.ngay);
+  return {map:map, cham:cham, T:T};
+}
+function mhMepDat(){ if (!MH.el || !MH_MEP[MH.da]) return; MH.mep = mepTinh(MH.da); if (MH.mh) MH.mh.datMEP(MH.mep.map);
+  const b = MH.el.querySelector('.mh-seg button[data-c=mep]'); if (b){ const n = MH.mep.cham.length; b.innerHTML = 'MEP' + (n ? ' <span>⚠' + n + '</span>' : ''); b.classList.toggle('canh', n > 0); } }
+function mhBDMep(o){ const m = MH.mep || mepTinh(MH.da), kh = MH.khoi, bl = MH.M.blocks.filter(b => !b.khongNhan && !b.ham && (!kh || kh.ids.indexOf(b.id) > -1)), co = {}; bl.forEach(b => co[b.id] = 1);
+  const dem = {1:0, 2:0, 3:0, 4:0, 5:0}; bl.forEach(b => Object.values(m.map[b.id] || {}).forEach(v => dem[v[0]]++));
+  const cham = m.cham.filter(x => co[x.block]), tenM = x => x.moc === 1 ? 'Mốc 1 tường' : 'Mốc 2 trần ' + (x.hm === 'CH' ? 'căn hộ' : 'hành lang'), nMax = Math.max.apply(null, bl.map(b => b.n).concat([1]));
+  const so = []; for (let t = 1; t <= nMax; t++) so.push(t);
+  o.innerHTML = `<div class="bd-h"><b>Bàn giao mặt bằng XD ↔ ME</b><small>mốc 1 tường · mốc 2 trần</small></div>
+    <div class="mep-dem"><span class="c3">ME chậm <b>${dem[3]}</b></span><span class="c1">ME đang giữ <b>${dem[1]}</b></span><span class="c5">Xây xong, chờ giao <b>${dem[5]}</b></span><span class="c4">Xong mốc 1 <b>${dem[4]}</b></span><span class="c2">Trả đủ 2 mốc <b>${dem[2]}</b></span></div>` +
+    cham.slice(0, 8).map(x => `<div class="mep-cham" onclick="mhMepMo('${escA(x.block)}','${escA(x.tang)}')"><b>Block ${escK(x.block)} · T${escK(x.tang)}</b> · ${tenM(x)} · hạn ${mhNgay(x.han).slice(0, 5)}<span>chậm ${x.ngay} ngày</span></div>`).join('') +
+    (cham.length > 8 ? `<div class="bd-c">… và ${cham.length - 8} mục chậm khác</div>` : '') +
+    `<div class="mep-g"><div class="mep-r so"><span class="mep-b">Tầng</span>${so.map(t => '<i>' + t + '</i>').join('')}</div>` +
+    bl.map(b => `<div class="mep-r"><span class="mep-b">${escK(b.id)}</span>${so.map(t => { const v = t <= b.n ? (m.map[b.id] || {})[t] : null; return t > b.n ? '<i class="k"></i>' : `<i class="c${v ? v[0] : 0}" onclick="mhMepMo('${escA(b.id)}','${t}')"></i>`; }).join('')}</div>`).join('') + `</div>
+    <div class="bd-c" style="margin-top:6px">Chạm một ô (block × tầng) hoặc một tầng trên mô hình để nhập ngày giao / ngày ME trả.${(S.mepCfg || {}).sua ? '' : ' Bạn chỉ xem — CBKT, QS, CHT cập nhật.'}</div>`; }
+function mhMepMo(block, tang){
+  const m = MH.mep || mepTinh(MH.da), o = m.T[block + '|' + tang] || {m1:null, m2:{}}, m1 = o.m1 || [], sua = !!(S.mepCfg || {}).sua, hn = homNayISO(), giu = (S.mepCfg || {}).ngayGiu || 4;
+  const tt = r => !r || (!r[4] && !r[5] && !r[6]) ? '' : r[6] ? `<em class="ok">ME đã trả ${mhNgay(r[6]).slice(0, 5)}${r[5] && r[6] > r[5] ? ' · trễ ' + mhSoNgay(r[5], r[6]) + ' ngày' : ''}</em>` : r[5] && r[5] < hn ? `<em class="tre">CHẬM ${mhSoNgay(r[5], hn)} ngày</em>` : r[5] ? `<em>còn ${mhSoNgay(hn, r[5])} ngày</em>` : '';
+  const o1 = (id, nhan, v) => `<div><label>${nhan}</label><input type="date" id="${id}" value="${escA(v || '')}" ${sua ? '' : 'disabled'}></div>`;
+  const cu = document.getElementById('mep-modal'); if (cu) cu.remove();
+  const div = document.createElement('div'); div.id = 'mep-modal'; div.className = 'sv-modal'; div.style.zIndex = 210; div.onclick = e => { if (e.target === div) div.remove(); };
+  div.innerHTML = `<div class="sv-box mep-f">
+    <div style="font-weight:800;color:var(--brand)">Bàn giao XD ↔ ME · Block ${escK(block)} · Tầng ${escK(tang)}</div>
+    ${o.xay && !m1[4] ? '<div class="mep-goi">Tầng này đã xây xong — lập biên bản bàn giao mặt bằng tường cho ME.</div>' : ''}
+    <h6>Mốc 1 · Tường <small>XD giao → ME đặt ống chờ → ME trả để trát</small> ${tt(o.m1)}</h6>
+    <div class="ba">${o1('mp-g1', 'XD giao cho ME', m1[4])}${o1('mp-h1', 'Hạn ME trả', m1[5])}${o1('mp-t1', 'ME trả thực tế', m1[6])}</div>
+    ${mepHM(block).map(h => { const r = o.m2[h] || []; return `<h6>Mốc 2 · Trần ${h === 'CH' ? 'căn hộ' : 'hành lang'} <small>ME bàn giao cho XD để đóng trần</small> ${tt(o.m2[h])}</h6>
+      <div class="hai">${o1('mp-h2-' + h, 'Hạn ME bàn giao (tiến độ)', r[5])}${o1('mp-t2-' + h, 'ME bàn giao thực tế', r[6])}</div>`; }).join('')}
+    <label>Ghi chú (số biên bản, phạm vi bàn giao…)</label><input id="mp-gc" value="${escA(m1[7] || ((o.m2.HL || [])[7]) || '')}" ${sua ? '' : 'disabled'}>
+    <div style="font-size:11.5px;color:var(--ink-2);margin-top:6px">Chỉ ghi “ME trả / bàn giao thực tế” khi đã có biên bản hai bên ký (TVGS xác nhận). Hạn ME trả mốc 1 mặc định = ngày giao + ${giu} ngày, sửa được.</div>
+    <div style="display:flex;gap:8px;margin-top:14px">${sua ? `<button class="primary" style="flex:1" onclick="mhMepLuu('${escA(block)}','${escA(tang)}')">LƯU</button>` : ''}
+      <button class="ghost" style="flex:${sua ? '0 0 auto' : '1'};width:auto;padding:0 18px" onclick="document.getElementById('mep-modal').remove()">Đóng</button></div></div>`;
+  document.body.appendChild(div);
+  const g = $('mp-g1'), h = $('mp-h1'); if (g) g.onchange = () => { if (g.value && !h.value) h.value = mhCongNgay(g.value, giu); };
+}
+async function mhMepLuu(block, tang){
+  if (!navigator.onLine){ toast('Cần có mạng để lưu bàn giao MEP'); return; }
+  const v = id => ($(id) || {}).value || '', ds = [{moc:1, giao:v('mp-g1'), han:v('mp-h1'), tra:v('mp-t1')}];
+  mepHM(block).forEach(h => ds.push({moc:2, hm:h, han:v('mp-h2-' + h), tra:v('mp-t2-' + h)}));
+  if (ds[0].tra && !ds[0].giao){ toast('Mốc 1: nhập ngày XD giao cho ME trước'); return; }
+  const nut = document.querySelector('#mep-modal .primary'); if (nut){ nut.disabled = true; nut.textContent = 'Đang lưu…'; }
+  try { const r = await api('mepLuu', {maDA: MH.da, block: block, tang: tang, ds: ds, ghiChu: v('mp-gc')});
+    S.mep = S.mep || {}; S.mep[MH.da] = r.ds || []; const md = $('mep-modal'); if (md) md.remove(); mhMepDat(); mhBD(); toast('Đã lưu bàn giao Block ' + block + ' · tầng ' + tang);
+  } catch(e){ toast('Chưa lưu được: ' + e.message, 5000); if (nut){ nut.disabled = false; nut.textContent = 'LƯU'; } }
+}
 
 function renderHome(){
   const box = $('home'); if (!box || !S.user) return;
