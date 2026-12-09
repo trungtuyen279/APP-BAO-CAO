@@ -1089,7 +1089,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.30';
+const APP_VERSION = '3.19.31';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -1412,7 +1412,8 @@ function applyData(d){
   if (d.quyenSuaDM !== undefined) S.quyenSuaDM = !!d.quyenSuaDM;
   if (d.chuKySan) S.chuKySan = d.chuKySan;
   if (d.mep) S.mep = d.mep; if (d.mepCfg) S.mepCfg = d.mepCfg;   // 3.19.30: bàn giao mặt bằng XD ↔ ME
-  if (d.mh3d) S.mh3d = d.mh3d;   // 3.19.23: tình trạng từng block/tầng cho mô hình 3D
+  if (d.mh3d) S.mh3d = d.mh3d;
+  if (XEMTHU){ try { xtMh3d(); } catch(e){} }   // 3.19.31: tài khoản xem thử có mô phỏng 3D   // 3.19.23: tình trạng từng block/tầng cho mô hình 3D
   if (d.klNhom) S.klNhom = d.klNhom;   // 3.19.17: % KL theo nhóm việc từng block (Tổng quan)
   if (d.tangBlock) S.tangBlock = d.tangBlock; if (d.catNoc) S.catNoc = d.catNoc;   // 3.19.16: số sàn còn lại từng block + mốc cất nóc                          // 3.19.14: ngày/sàn theo phân khu   // 3.10.5: được sửa đầu việc ở màn Tiến độ
   if (d.chuHeThong !== undefined) S.chuHeThong = !!d.chuHeThong;
@@ -1558,7 +1559,7 @@ function chucDanhChao(){
 /* ---------- 3.19.23: MÔ PHỎNG TIẾN ĐỘ 3D ở Trang chủ ----------
    Dự án có mô hình: file mh3d/<MA_DA>.json trên máy chủ web + S.mh3d[maDA] (tình trạng từng block/tầng do bootstrap trả).
    mohinh3d.js và file mô hình chỉ tải khi Trang chủ của dự án đó được mở. Khung 3D tạo MỘT lần, gắn lại sau mỗi lần vẽ Trang chủ. */
-const MH3D_DA = {'KTX-WNC':1, 'KTX-MITAC':1};
+const MH3D_DA = {'KTX-WNC':1, 'KTX-MITAC':1, 'DEMO-KTX':1};
 const MH = {el:null, da:null, mh:null, che:'tho', dang:false};
 function mhCo(maDA){ return !!(MH3D_DA[maDA] && S.mh3d && S.mh3d[maDA] && S.mh3d[maDA].tho && Object.keys(S.mh3d[maDA].tho).length); }
 function mhNgay(s){ return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; }
@@ -1581,7 +1582,7 @@ function mhGan(maDA){
   el.querySelector('.mh-nhom').onchange = () => mhChe('ht');
   el.querySelectorAll('.mh-bat button').forEach(i => i.onclick = () => { i.classList.toggle('on'); const o = {}; el.querySelectorAll('.mh-bat button').forEach(x => o[x.dataset.b] = x.classList.contains('on')); if (MH.mh) MH.mh.hien(o); });
   el.querySelector('.mh-keo input').oninput = mhKeo;
-  Promise.all([napJS('./mohinh3d.js?v=' + APP_VERSION), fetch('./mh3d/' + encodeURIComponent(maDA) + '.json?v=' + APP_VERSION).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })])
+  Promise.all([napJS('./mohinh3d.js?v=' + APP_VERSION), fetch('./mh3d/' + encodeURIComponent(MH_FILE[maDA] || maDA) + '.json?v=' + APP_VERSION).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })])
     .then(kq => { if (MH.da !== maDA || MH.el !== el) return;
       const M = MH.M = kq[1], kh = el.querySelector('.mh-kh'); kh.innerHTML = '';
       MH.mh = MH3D.mo(kh, M, S.mh3d[maDA] || {}, {homNay: homNayISO(), khiChon: mhChon}); if (!MH.mh) return;
@@ -1646,7 +1647,7 @@ function mhToan(bat){ if (!MH.el) return; if (bat == null) bat = !MH.el.classLis
 /* ---------- 3.19.30: BÀN GIAO MẶT BẰNG XD ↔ ME (cơ điện) theo block/tầng — nút "MEP" trên thẻ mô phỏng 3D ----------
    Mốc 1 TƯỜNG: XD xây xong → giao ME → ME trả (có hạn) → XD trát.  Mốc 2 TRẦN: ME bàn giao cho XD theo tiến độ (hành lang; riêng Block W thêm căn hộ).
    Dữ liệu: S.mep[maDA] = [[block, tầng, mốc, hạng mục, ngày giao, hạn trả, ngày trả, ghi chú]] (bootstrap / mepLuu). Mã tầng: 1 ME đang giữ · 2 đã trả đủ · 3 CHẬM · 4 xong mốc 1 · 5 xây xong chờ giao. */
-const MH_MEP = {'KTX-WNC':1};
+const MH_MEP = {'KTX-WNC':1, 'DEMO-KTX':1};
 function mepHM(block){ return /^W$/i.test(block) ? ['HL', 'CH'] : ['HL']; }
 function mepTinh(maDA){
   const hn = homNayISO(), ds = (S.mep || {})[maDA] || [], T = {};
@@ -1706,6 +1707,28 @@ async function mhMepLuu(block, tang){
     S.mep = S.mep || {}; S.mep[MH.da] = r.ds || []; const md = $('mep-modal'); if (md) md.remove(); mhMepDat(); mhBD(); toast('Đã lưu bàn giao Block ' + block + ' · tầng ' + tang);
   } catch(e){ toast('Chưa lưu được: ' + e.message, 5000); if (nut){ nut.disabled = false; nut.textContent = 'LƯU'; } }
 }
+
+/* 3.19.31: tài khoản XEM THỬ cũng có mô phỏng 3D — dùng mô hình KTX-WNC, tình trạng MÔ PHỎNG sinh theo ngày hiện tại (không đọc số liệu thật) */
+const MH_FILE = {'DEMO-KTX':'KTX-WNC'};
+function xtMh3d(){ const dd = (S.duan || []).find(x => /KTX/i.test(x.maDA)) || (S.duan || [])[0], da = dd ? dd.maDA : 'DEMO-KTX';   // dự án xem thử đầu tiên có chữ KTX
+  MH3D_DA[da] = 1; MH_MEP[da] = 1; MH_FILE[da] = 'KTX-WNC'; S.mh3d = S.mh3d || {}; if (S.mh3d[da]) return;
+  const hn = homNayISO(), xong = {W:11, I:13, 'D1.1':7, 'D1.2':12, 'D2.1':5, 'D2.2':6}, lech = {W:2, I:4, 'D1.1':1, 'D1.2':3, 'D2.1':5, 'D2.2':2};
+  const tho = {}, ht = {}, ds = ['2','3','4','5','6','7','8','9','10','11','12','13','14','15','Tum','Mai'];
+  Object.keys(xong).forEach(b => { const n = xong[b], t = tho[b] = {}, x = {}, tr = {};
+    ds.forEach((k, i) => { const so = i + 2; if (so <= n){ const d = mhCongNgay(hn, -lech[b] - (n - so) * 7); t[k] = [2, d, mhCongNgay(d, so % 3 === 0 ? -2 : 0)]; }
+      else t[k] = [so === n + 1 ? 1 : 0, '', mhCongNgay(hn, 7 - lech[b] + (so - n - 1) * 7 - (b === 'D1.1' ? 9 : 0))]; });
+    for (let f = 1; f <= n - 3; f++) x[f] = 1; if (n > 3) x[n - 2] = 0.5; for (let f = 1; f <= n - 6; f++) tr[f] = 1; if (n > 6) tr[n - 5] = 0.4;
+    ht[b] = {XAY:x, TRAT:tr}; });
+  S.mh3d[da] = {tho:tho, ht:ht, nhom:[['XAY', 'Xây tường'], ['TRAT', 'Trát']]};
+  if (!(S.klNhom || []).some(g => g.maDA === da && (g.blocks || []).some(x => /^Block (W|I|D\d)/.test(x.b)))){
+    const them = (ma, ten, dv, kl, ty) => { const bl = Object.keys(xong).map(b => { const v = ht[b][ma], da_ = Object.values(v).reduce((a, c) => a + c, 0) * kl; return {b:'Block ' + b, pk:b.charAt(0) === 'D' ? 'Tòa ' + b.slice(0, 2) : 'Tòa WI', dv:dv, hd:15 * kl, da:Math.round(da_), dang:0}; });
+      return {maDA:da, ma:ma, ten:ten, dv:dv, thu:ty, hd:bl.reduce((a, x) => a + x.hd, 0), da:bl.reduce((a, x) => a + x.da, 0), blocks:bl}; };
+    S.klNhom = (S.klNhom || []).concat([them('XAY', 'Xây tường', 'm3', 120, 1), them('TRAT', 'Trát', 'm2', 900, 2)]); }
+  const ng = n => mhCongNgay(hn, n);
+  S.mep = S.mep || {}; S.mep[da] = [['W','5',1,'',ng(-30),ng(-26),ng(-26),''],['W','5',2,'HL','',ng(-8),ng(-9),''],['W','5',2,'CH','',ng(-4),ng(-5),''],['W','6',1,'',ng(-20),ng(-16),ng(-15),''],['W','6',2,'HL','',ng(-3),'',''],
+    ['W','7',1,'',ng(-9),ng(-5),ng(-5),''],['W','8',1,'',ng(-2),ng(2),'',''],['I','8',1,'',ng(-14),ng(-10),ng(-10),''],['I','9',1,'',ng(-5),ng(-1),'',''],['I','10',1,'',ng(-1),ng(3),'',''],
+    ['D1.2','8',1,'',ng(-12),ng(-8),ng(-7),''],['D1.2','9',1,'',ng(-3),ng(1),'',''],['D1.1','3',1,'',ng(-10),ng(-6),'',''],['D2.2','2',1,'',ng(-2),ng(2),'','']];
+  S.mepCfg = {sua:false, ngayGiu:4}; }
 
 function renderHome(){
   const box = $('home'); if (!box || !S.user) return;
