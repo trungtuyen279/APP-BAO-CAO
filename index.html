@@ -1089,7 +1089,7 @@ setTimeout(window.tatSplash, 5000);            /* lưới an toàn: tối đa 5 
 </script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '3.19.32';
+const APP_VERSION = '3.19.33';
 const FCM = {
   config: {apiKey:"AIzaSyATbcr8HtYCUciYrMs-5LfHPd334kEdL0g",
     authDomain:"app-bao-cao-bch.firebaseapp.com", projectId:"app-bao-cao-bch",
@@ -1417,6 +1417,7 @@ function applyData(d){
   if (d.klNhom) S.klNhom = d.klNhom;   // 3.19.17: % KL theo nhóm việc từng block (Tổng quan)
   if (d.tangBlock) S.tangBlock = d.tangBlock; if (d.catNoc) S.catNoc = d.catNoc;   // 3.19.16: số sàn còn lại từng block + mốc cất nóc                          // 3.19.14: ngày/sàn theo phân khu   // 3.10.5: được sửa đầu việc ở màn Tiến độ
   if (d.chuHeThong !== undefined) S.chuHeThong = !!d.chuHeThong;
+  if (d.quyenDoBT !== undefined) S.quyenDoBT = !!d.quyenDoBT;
   if (d.luongKhoa !== undefined) S.luongKhoa = !!d.luongKhoa;   // 3.19.5: Quản trị tạm khoá phiếu lương
   S.nhanSuDA = d.nhanSuDA || S.nhanSuDA || [];
   S.troLy = d.troLy || S.troLy || [];        // 3.9.0
@@ -3180,8 +3181,9 @@ function moSuaViec(k){
   const t = S.danhmuc.find(x => kViec(x.maDA, x.phanKhu, x.zone, x.maViec) === k); if (!t) return;
   const {pct, lk} = pctViec(t);
   const chu = !!S.chuHeThong;
-  const suaDuoc = !!S.quyenSuaDM && (!t.quanTrong || chu);                 // 3.10.7: việc ★ chỉ chủ hệ thống sửa
-  const lyDo = t.quanTrong && !chu ? 'Việc ★ QUAN TRỌNG — chỉ Quản trị hệ thống mới sửa được mốc / người phụ trách / tình trạng.' : 'Bạn chỉ xem — muốn đổi mốc / người phụ trách / tình trạng hãy báo CHT, CHP hoặc QS.';
+  const btQS = t.quanTrong && laDoBT(t) && !!S.quyenDoBT;                  // 3.19.33: QS/CHT sửa được việc ★ Đổ bê tông
+  const suaDuoc = !!S.quyenSuaDM && (!t.quanTrong || chu || btQS);         // 3.10.7: việc ★ chỉ chủ hệ thống sửa
+  const lyDo = t.quanTrong && !chu ? 'Việc ★ QUAN TRỌNG — chỉ Quản trị hệ thống mới sửa được mốc / người phụ trách / tình trạng (riêng việc Đổ bê tông: QS và CHT sửa được).' : 'Bạn chỉ xem — muốn đổi mốc / người phụ trách / tình trạng hãy báo CHT, CHP hoặc QS.';
   const ten = new Set(S.nhanSuDA || []); S.danhmuc.filter(x => x.maDA === t.maDA && x.nguoiPT).forEach(x => ten.add(String(x.nguoiPT).trim()));
   const cu = document.getElementById('sv-modal'); if (cu) cu.remove();
   const div = document.createElement('div'); div.id = 'sv-modal'; div.className = 'sv-modal';
